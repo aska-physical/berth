@@ -183,7 +183,7 @@ export function mountDock(el) {
     ${fig('long', 'From the quay to the pier, true to scale', 'Side view. A quay on the left, an 80 ft gangway sloping down to a floating dock on the right, guide piles, boats seen end on, water and sea bed.')}
     <div class="rd-dock-row">
       <div class="rd-dock-ctl">
-        <div class="rd-slide"><label for="${id}-t">Tide now</label><output data-out="tide" class="num"></output>
+        <div class="rd-slide"><label for="${id}-t">Tide now</label><output data-out="tide" class="num" aria-live="off"></output>
           <input type="range" id="${id}-t" min="0" max="1" step="0.01" value="${st.tide}"><div class="ends"><span>Low water</span><span>High water</span></div></div>
         <div class="rd-slide"><label for="${id}-r">Tide range at the site <em>(assumed)</em></label><output data-out="range" class="num"></output>
           <input type="range" id="${id}-r" min="0" max="12" step="0.1" value="${st.range}"><div class="ends"><span>0 ft</span><span>12 ft</span></div></div>
@@ -310,15 +310,17 @@ export function mountDock(el) {
   let raf = 0, last = 0, phase = Math.asin(st.tide * 2 - 1), seen = false;
   const speak = () => { const g = gangway({ tideRange: st.range, tide: st.tide }); out('say', `Slope 1 in ${r1(g.oneIn)}, ${g.ok ? 'gentle enough' : 'too steep'}.`); };
   const loop = (now) => { raf = requestAnimationFrame(loop); phase += Math.min(0.1, (now - last) / 1000) * 0.42; last = now; st.tide = 0.5 + 0.5 * Math.sin(phase); tide.value = st.tide; fillT(); draw(); };
+  const sayTide = () => tide.setAttribute('aria-valuetext', `${r1(st.range * st.tide)} ft above low water`);
+  const sayRange = () => range.setAttribute('aria-valuetext', `${r1(st.range)} ft`);
   const wake = () => { cancelAnimationFrame(raf); raf = 0; if (st.auto && seen) { last = performance.now(); raf = requestAnimationFrame(loop); } secs.forEach((s) => s.svg.classList.toggle('live', seen)); };
-  function setAuto(v) { st.auto = v; if (v) phase = Math.asin(Math.max(-1, Math.min(1, st.tide * 2 - 1))); q('[data-auto]').textContent = v ? 'Stop the tide' : 'Let the tide run'; wake(); }
+  function setAuto(v) { st.auto = v; if (v) phase = Math.asin(Math.max(-1, Math.min(1, st.tide * 2 - 1))); q('[data-auto]').textContent = v ? 'Stop the tide' : 'Let the tide run'; if (v) tide.removeAttribute('aria-valuetext'); else sayTide(); wake(); } // while it runs, a fixed text would go stale
   for (const n of [tide, range]) {
     n.addEventListener('pointerdown', () => setAuto(false));
     n.addEventListener('input', () => { if (st.auto) setAuto(false); st.tide = +tide.value; st.range = +range.value; draw(); });
     n.addEventListener('change', speak);
   }
-  tide.addEventListener('input', () => tide.setAttribute('aria-valuetext', `${r1(st.range * st.tide)} ft above low water`));
-  range.addEventListener('input', () => range.setAttribute('aria-valuetext', `${r1(st.range)} ft`));
+  tide.addEventListener('input', sayTide);
+  range.addEventListener('input', () => { sayRange(); sayTide(); });
   new IntersectionObserver((es) => { es.forEach((e) => (e.target.__in = e.isIntersecting)); seen = secs.some((s) => s.f.__in); wake(); }).observe(secs[0].f);
   const io = new IntersectionObserver((es) => { es.forEach((e) => (e.target.__in = e.isIntersecting)); seen = secs.some((s) => s.f.__in); wake(); });
   secs.forEach((s) => io.observe(s.f));
@@ -327,5 +329,5 @@ export function mountDock(el) {
   new ResizeObserver(() => { if (secs.some((s) => s.stage.clientWidth !== s.W)) relay(); }).observe(el);
   document.addEventListener('viewchange', relay);
   document.fonts?.ready.then(relay);
-  relay(); fillR(); setAuto(st.auto);
+  relay(); fillR(); sayRange(); setAuto(st.auto);
 }

@@ -5,7 +5,7 @@ import { estimate, phaseOne, verdict } from '../model/sizer.js';
 import { calculate, withLoan, berthYield, money, pct } from '../model/finance.js';
 import { runChecks, tally } from '../model/checks.js';
 import { EVIDENCE } from '../model/evidence.js';
-import { HEADLINE } from '../model/reference.js';
+import { HEADLINE, CALC_DEFAULTS } from '../model/reference.js';
 import { startTips } from './chart.js';
 import { mountFleet, mountCars } from './fleet.js';
 import { mountSites, mountStack, mountLines, mountComparables, mountPhases, m0, m1 } from './costs.js';
@@ -18,27 +18,26 @@ const LOW_BUILD = Math.round(estimate().total.low / 1e5) * 1e5;
 /** Numbers used inside sentences. The HTML holds the same values for readers without script. */
 export function values() {
   const v = verdict();
-  const [open, calm, tenant] = v.cases;
-  const [p1, all] = [estimate({ phase: 1 }), estimate({ phase: 2 })];
+  const { open, calm, tenant } = v.by;
+  const [p1, all] = [estimate({ phase: 1 }), estimate()];
   const checks = runChecks();
   const n = Object.fromEntries(tally(checks).map((t) => [t.key, t.n]));
   const y = berthYield();
   const loan = withLoan(calculate());
   const dear = withLoan(calculate({ build: LOW_BUILD }));
-  const st = (k) => EVIDENCE.filter((e) => e.stance === k).length;
+  const read = (k) => EVIDENCE.filter((e) => e.checked === k).length;
   const need = Math.round(0.6 * HEADLINE.inWater + 0.2 * HEADLINE.dryStack + 0.5 * 10);
   const one = phaseOne();
+  const noGuests = calculate({ spaces: CALC_DEFAULTS.spaces - HEADLINE.guestSpaces }); // guest berths out of the monthly rent, their nightly fees kept
   return {
-    'p1.ret': pct(one.low.returnOnBuild), 'p1.lean': pct(one.leanLow.returnOnBuild), 'calm.saves': m1(open.mid.build - calm.mid.build),
+    'p1.ret': pct(one.low.returnOnBuild), 'p1.retmid': pct(one.mid.returnOnBuild), 'p1.lean': pct(one.leanLow.returnOnBuild), 'p1.leanmid': pct(one.leanMid.returnOnBuild), 'guest.out': pct(noGuests.returnOnBuild), 'calm.saves': m1(open.mid.build - calm.mid.build),
     checks: checks.length, pass: n.pass, tight: n.tight, change: n.change, site: n.site,
-    'open.low': m0(open.low.build), 'open.mid': m0(open.mid.build), 'open.lowr': pct(open.low.returnOnBuild), 'open.midr': pct(open.mid.returnOnBuild),
-    'calm.low': m0(calm.low.build), 'tenant.low': m0(tenant.low.build), 'tenant.lowr': pct(tenant.low.returnOnBuild), 'tenant.rent': money(tenant.low.rentNeeded),
+    'open.low': m0(open.low.build), 'open.mid': m0(open.mid.build), 'tenant.low': m0(tenant.low.build), 'tenant.mid': m0(tenant.mid.build), 'tenant.rent': money(tenant.low.rentNeeded),
     'p1.low': m1(p1.total.low), 'p1.mid': m1(p1.total.mid), 'p2.low': m1(all.total.low - p1.total.low), 'p2.mid': m1(all.total.mid - p1.total.mid),
-    'p1.share': pct(p1.total.low / all.total.low, 0), 'p1.berths': pct(140 / 240, 0), 'all.low': m1(all.total.low), 'all.mid': m1(all.total.mid),
-    'y.small': `$${y[0].perSqFtYear.toFixed(2)}`, 'y.big': `$${y[4].perSqFtYear.toFixed(2)}`, 'd.small': money(y[0].perPierFoot * 12), 'd.big': money(y[4].perPierFoot * 12),
+    'p1.share': pct(p1.total.low / all.total.low, 0), 'p1.berths': pct(140 / 240, 0), 'all.low': m1(all.total.low), 'all.mid': m1(all.total.mid), 'all.n': all.lines.length,
+    'y.small': `$${y[0].perSqFtYear.toFixed(2)}`, 'y.big': `$${y[4].perSqFtYear.toFixed(2)}`, 'd.small': money(y[0].perPierFoot, 2), 'd.big': money(y[4].perPierFoot, 2),
     'loan.cover': loan.cover.toFixed(2), 'loan.even': pct(loan.breakEvenFilled, 0), 'loan.dear': pct(dear.breakEvenFilled, 0), 'loan.build': m1(LOW_BUILD),
-    'ev.n': EVIDENCE.length, 'ev.src': new Set(EVIDENCE.map((e) => e.url)).size, 'ev.holds': st('holds'), 'ev.tight': st('tight'), 'ev.against': st('against'), 'ev.adds': st('adds'),
-    'ev.confirmed': EVIDENCE.filter((e) => e.checked === 'confirmed').length, 'ev.corrected': EVIDENCE.filter((e) => e.checked === 'corrected').length,
+    'ev.n': EVIDENCE.length, 'ev.src': new Set(EVIDENCE.map((e) => e.url)).size, 'ev.confirmed': read('confirmed'), 'ev.corrected': read('corrected'), 'ev.single': read('single'),
     'cars.need': need, 'cars.left': HEADLINE.carSpaces - need,
   };
 }
@@ -48,6 +47,8 @@ const state = {};
 
 function start(saved) {
   Object.assign(state, saved && typeof saved === 'object' ? saved : {});
+  const reveal = folds();
+  holdPlace();
   view.init();
   startTips();
   const V = safely('live numbers', values) || {};
@@ -65,8 +66,13 @@ function start(saved) {
 
   sectionBar();
 
+  // This section was once called #downloads, a word some hosts keep for themselves
+  const oldName = () => { if (location.hash === '#downloads') location.replace('#files'); };
+  oldName();
+  addEventListener('hashchange', oldName);
+
   // A link to a source opens it, wherever the link was
-  const toSource = () => { const id = location.hash.match(/^#ev-(.+)$/)?.[1]; return id ? evidence?.open(decodeURIComponent(id)) : false; };
+  const toSource = () => { const id = location.hash.match(/^#ev-(.+)$/)?.[1]; return id ? evidence?.open(id) : false; };
   addEventListener('hashchange', toSource);
   document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="#ev-"]'); if (a && a.hash === location.hash) { e.preventDefault(); toSource(); } });
 
@@ -92,9 +98,45 @@ function start(saved) {
   // Late drawings can push the target of a link down the page: settle once they are in
   let moved = false;
   ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((t) => addEventListener(t, () => { moved = true; }, { once: true, passive: true }));
-  const settle = () => { if (moved || !location.hash) return; if (!toSource()) document.getElementById(location.hash.slice(1))?.scrollIntoView(); };
+  const settle = () => { if (moved || !location.hash) return; if (!toSource()) reveal(location.hash)?.scrollIntoView(); };
   toSource();
   Promise.allSettled([...drawings, files, document.fonts?.ready]).then(() => { settle(); document.documentElement.dataset.ready = 'yes'; });
+}
+
+/** Long lists sit in <details>: closed in plain words, open in engineering and on paper. */
+function folds() {
+  const all = $$('details.fold');
+  let shut = [];
+  document.addEventListener('viewchange', (e) => all.forEach((d) => { d.open = e.detail === 'engineering'; }));
+  addEventListener('beforeprint', () => { shut = all.filter((d) => !d.open); shut.forEach((d) => { d.open = true; }); });
+  addEventListener('afterprint', () => shut.forEach((d) => { d.open = false; }));
+  // A link to something inside one opens it first
+  const reveal = (hash) => {
+    const to = document.getElementById(hash.slice(1));
+    const d = to?.closest('details.fold:not([open])');
+    if (d) { d.open = true; to.scrollIntoView(); }
+    return to;
+  };
+  addEventListener('hashchange', () => reveal(location.hash));
+  document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="#"]'); if (a) reveal(a.hash); });
+  return reveal;
+}
+
+/** Switching the view adds or removes a lot of text above the reader. Keep what they were reading where it was. */
+function holdPlace() {
+  const isSwitch = (e) => e.target.closest?.('[data-view-set]');
+  const top = (el) => el.getBoundingClientRect().top;
+  let seen = [];
+  addEventListener('click', (e) => {
+    if (!isSwitch(e)) return;
+    const bar = $('.secnav').getBoundingClientRect().bottom;
+    seen = $$('main :is(h1, h2, h3, h4, p, li, tr, summary, figure)').map((el) => [el, top(el)]).filter(([el, y]) => y >= bar && y < innerHeight && el.checkVisibility());
+  }, true);
+  addEventListener('click', (e) => { // on the window, so after the switch has done its work
+    if (!isSwitch(e) || !seen.length) return;
+    const [el, y] = seen.find(([q]) => q.checkVisibility()) || [seen[0][0].closest('details')?.firstElementChild, seen[0][1]];
+    if (el) scrollBy({ top: top(el) - y, behavior: 'instant' });
+  });
 }
 
 /** Marks the section being read and how far through the page it is. */

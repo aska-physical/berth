@@ -10,7 +10,7 @@ const inline = (s) => esc(s)
   .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
 
 export function markdown(src) {
-  const lines = src.replace(/\r/g, '').split('\n');
+  const lines = src.replace(/\r/g, '').replace(/<!--[\s\S]*?-->/g, '').split('\n');
   const out = [];
   const cells = (l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
   let i = 0;

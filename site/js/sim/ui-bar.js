@@ -18,6 +18,12 @@ export const HINTS = {
     helm: [[['W', 'S'], 'throttle'], [['A', 'D'], 'wheel'], [['V'], 'from above'], [['R'], 'start again']],
     orbit: [[['drag'], 'turn'], [['scroll'], 'closer'], [['click'], 'open a berth or a tag']],
   },
+  // More keys for the same ways, for the help only: the bar has one line
+  more: {
+    walk: [[['Q', 'E'], 'turn']],
+    helm: [[['X'], 'neutral']],
+    orbit: [[['↑', '↓', '←', '→'], 'turn'], [['+', '−'], 'closer or further'], [['W', 'A', 'S', 'D'], 'move across']],
+  },
   touch: {
     tour: 'Drag the picture to stop and look round.',
     walk: 'Left thumb walks, right thumb looks round.',
@@ -34,16 +40,16 @@ export function createBar(host, app) {
       <div class="modes" role="group" aria-label="Ways to look round">${MODES.map((m, i) => `<button type="button" data-mode="${m.id}" title="${m.way} (${i + 1})">${GLYPH[m.id]}<span>${m.name}</span></button>`).join('')}</div>
       <p class="hints" aria-hidden="true"></p>
       <div class="tools" role="group" aria-label="Tools">
-        <button type="button" data-tool="lens" aria-expanded="false" title="Colour the marina by what we found (L)">Lenses</button>
-        <button type="button" data-tool="tray" aria-expanded="false" title="Change the tide, the weather, the build and the money (T)">Try it</button>
-        <button type="button" data-tool="map" aria-expanded="false" title="Map (M)">Map</button>
+        <button type="button" data-tool="lens" aria-expanded="false" aria-controls="lens" title="Colour the marina by what we found (L)">Lenses</button>
+        <button type="button" data-tool="tray" aria-expanded="false" aria-controls="tray" title="Change the tide, the weather, the build and the money (T)">Try it</button>
+        <button type="button" data-tool="map" aria-expanded="false" aria-controls="map" title="Map (M)">Map</button>
       </div>
     </div>
     <p class="concept bar-concept">Concept only. No site is fixed. Test figures.</p>
   </div>`);
   host.append(node);
   node.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => app.go(b.dataset.mode)));
-  node.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click', () => app.toggle(b.dataset.tool, b)));
+  node.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click', (e) => app.toggle(b.dataset.tool, b, e.detail === 0)));
   const hints = node.querySelector('.hints');
   const scale = node.querySelector('.scale');
 
@@ -61,7 +67,7 @@ export function createBar(host, app) {
     const f = innerHeight / 2 / Math.tan((cam.fov * Math.PI) / 360);
     const mid = w / 2 - (cam.view?.enabled ? cam.view.offsetX : 0); // panels push the middle of the view aside
     const at = (b) => { const d = ((b - heading + 540) % 360) - 180; return Math.abs(d) > 80 ? null : mid + f * Math.tan((d * Math.PI) / 180); };
-    const ink = '#0b2226', first = Math.floor((heading - 80) / 5) * 5;
+    const ink = '#f6f0dc', first = Math.floor((heading - 80) / 5) * 5;
     g.fillStyle = ink;
     g.fillRect(0, 0, w, 1.5);
     const labels = h > 16;
@@ -79,7 +85,7 @@ export function createBar(host, app) {
     }
     g.fillRect(0, 5.5, w, 1);
     // where you are looking
-    g.fillStyle = '#a90d5f';
+    g.fillStyle = '#ff69ae';
     g.beginPath(); g.moveTo(mid, 9); g.lineTo(mid - 5, 0); g.lineTo(mid + 5, 0); g.closePath(); g.fill();
   }
 
@@ -113,7 +119,7 @@ export function createTop(host, app) {
   const btn = node.querySelector('.menu-btn'), menu = node.querySelector('.menu');
   const open = (on) => { menu.hidden = !on; btn.setAttribute('aria-expanded', String(on)); app.reflow(); };
   btn.addEventListener('click', () => open(menu.hidden));
-  document.addEventListener('pointerdown', (e) => { if (!menu.hidden && !node.contains(e.target)) open(false); });
+  document.addEventListener('pointerdown', (e) => { if (!menu.hidden && !node.contains(e.target)) open(false); }, { signal: app.signal });
   const sound = segments({ label: 'Sound', value: 'off', options: [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }], onPick: (v) => app.setSound(v === 'on') });
   const quality = segments({ label: 'Picture quality', value: app.quality, options: [{ value: 'auto', label: 'Auto' }, { value: 'low', label: 'Light' }, { value: 'high', label: 'Full' }], onPick: (v) => app.setQuality(v) });
   node.querySelector('[data-slot="sound"]').append(sound.node);

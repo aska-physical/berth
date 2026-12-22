@@ -15,13 +15,13 @@
 //   near    { id | null }      on foot, within reach of a station
 //   berth   { id }             a berth was clicked or tapped
 //   place   { name }           on foot, somewhere with a new name
-//   pointer { locked }         mouse look turned on or off
 //   helm    { state: 'entered', length, berth, berths }   at the wheel, a new run begins
+//           { state: 'resumed', length, berth, berths }   back at the wheel, the same run goes on
 //           { state: 'gate', time, knots }                between the two lights
 //           { state: 'inside', time, knots }              past the breakwater
 //           { state: 'touch', what, knots, touches }
 //           { state: 'berthed', berth, berths, length, time, touches, tightest,
-//             overhang, laneLeft, lane: { id, width, ratio } }
+//             overhang, laneLeft, lane: { id, width, ratio } }   tightest: closest in the lane
 //           { state: 'left', berthed }
 
 import { STATION } from '../model/stations.js';
@@ -31,7 +31,7 @@ import { createWalk } from './walk.js';
 import { createHelm } from './helm.js';
 import { createTour } from './tour.js';
 
-const FIELDS = 'input:not([type=button]):not([type=checkbox]):not([type=radio]), textarea, select, [contenteditable=""], [contenteditable=true], dialog[open], [role=dialog], [role=slider], [role=listbox], [role=menu]';
+const FIELDS = 'input:not([type=button]):not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select, [contenteditable=""], [contenteditable=true], dialog[open], [role=dialog], [role=listbox], [role=menu]';
 const ARROWS = /^(Arrow|Page)/;
 const OURS = /^(Key[WASDQERVX]|Arrow(Up|Down|Left|Right)|Page(Up|Down)|Shift(Left|Right)|Space|[+-])$/;
 
@@ -49,13 +49,13 @@ export function createModes({ world, canvas, onEvent = () => {} }) {
     clear() { held.clear(); taps.clear(); },
   };
   const nameOf = (e) => (e.key === '+' || e.key === '=' ? '+' : e.key === '-' || e.key === '_' ? '-' : e.code || '');
-  /** Arrow keys belong to whatever has focus if it scrolls or uses them itself. */
+  /** Arrow keys belong to whatever has focus if it scrolls or uses them itself. A slider keeps those and nothing else. */
   const claimed = (t, k) => {
     if (!t?.closest) return false;
     if (t.closest(FIELDS)) return true;
     if (k === 'Space' || k === 'Enter') return t !== document.body && t !== canvas;
     if (!ARROWS.test(k)) return false;
-    if (t.closest('[role=tablist], [role=radiogroup], [role=toolbar], input[type=radio]')) return true;
+    if (t.closest('[role=tablist], [role=radiogroup], [role=toolbar], [role=slider], input[type=radio], input[type=range]')) return true;
     for (let n = t; n && n !== document.body; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return true;
     return false;
   };
@@ -117,6 +117,7 @@ export function createModes({ world, canvas, onEvent = () => {} }) {
   // ── Changing mode ───────────────────────────────────────────────
   function go(next, o = {}) {
     if (!made[next]) return;
+    moved = performance.now();
     const was = mode, same = was === next;
     const seat = helm.berthed ? helm.ashore() : null;
     if (!same) { ({ walk, helm, tour })[was]?.leave(); keys.clear(); Object.assign(rig.stick, { x: 0, y: 0 }); rig.lever.on = rig.wheel.on = false; }
@@ -124,11 +125,12 @@ export function createModes({ world, canvas, onEvent = () => {} }) {
     const move = state.motion && !o.instant;
     const away = (x, z) => Math.hypot(camera.position.x - x, camera.position.z - z);
     if (next === 'walk') {
-      let at = o.x === undefined && o.z === undefined ? (same ? walk.me : was === 'helm' && seat ? seat : {}) : o;
+      let at = o.x === undefined && o.z === undefined ? (same ? walk.me : (was === 'helm' && seat) || walk.last || {}) : o;
       if (same && at === walk.me) return;
       if (at.x !== undefined && !walk.canStand(at.x, at.z, 60)) { mode = same ? 'walk' : was; go('orbit', { x: at.x, z: at.z }); return; }
       walk.enter(at); if (move) handOver(clamp(1.1 + away(walk.me.x, walk.me.z) / 420, 1.1, 3)); else blend = null;
     } else if (next === 'helm') {
+      if (same && helm.goesOn(o)) return;
       helm.enter(o); if (move) handOver(clamp(1.4 + away(helm.s.x, helm.s.z) / 480, 1.4, 3.2)); else blend = null;
     } else if (next === 'tour') { blend = null; if (same && !o.restart) tour.resume(); else tour.enter(o); } else {
       blend = null;
@@ -144,6 +146,7 @@ export function createModes({ world, canvas, onEvent = () => {} }) {
   /** Fly to a station in the overview. */
   function flyTo(id, { instant } = {}) {
     const s = STATION[id]; if (!s) return;
+    moved = performance.now();
     if (mode !== 'orbit') { go('orbit', { station: id, instant }); return; }
     orbit.idle = false; orbit.station = null;
     orbit.fly(orbit.fromView(s.view), { instant, then: () => { orbit.station = id; emit('station', { id }); } });
@@ -191,22 +194,21 @@ export function createModes({ world, canvas, onEvent = () => {} }) {
     fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (fingers.size === 1) drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t: performance.now(), moved: false, pan: e.button === 2 || e.button === 1 || e.shiftKey, button: e.button };
     else { if (drag) drag.moved = true; pinch = span(); }
-    if (mode === 'orbit') orbit.wake();
+    if (mode === 'orbit') orbit.idle = false; // a press stops the drift; only a real drag stops a flight
   }
   function span() { const [a, b] = [...fingers.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, a: Math.atan2(b.y - a.y, b.x - a.x) }; }
   function shift(e) {
-    if (document.pointerLockElement === canvas) { if (enabled && mode === 'walk') walk.drag(e.movementX, e.movementY, { locked: true }); return; }
     const f = fingers.get(e.pointerId); if (!f || !enabled) return;
     const dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY;
     if (fingers.size >= 2) {
       const n = span(); let twist = n.a - pinch.a; if (twist > Math.PI) twist -= 2 * Math.PI; else if (twist < -Math.PI) twist += 2 * Math.PI;
-      if (mode === 'tour') tour.interrupt();
+      if (mode === 'tour') tour.interrupt(); else if (mode === 'orbit') orbit.wake();
       mine().pinch(n.d / pinch.d, n.x - pinch.x, n.y - pinch.y, Math.abs(twist) < 0.3 ? twist : 0, n.x, n.y); pinch = n; return;
     }
     if (!drag || e.pointerId !== drag.id) return;
     if (!drag.moved) {
       if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < (e.pointerType === 'mouse' ? 4 : 9)) return;
-      drag.moved = true; canvas.classList.add('is-dragging'); if (mode === 'tour') tour.interrupt();
+      drag.moved = true; canvas.classList.add('is-dragging'); if (mode === 'tour') tour.interrupt(); else if (mode === 'orbit') orbit.wake();
     }
     mine().drag(dx, dy, drag);
   }
@@ -220,7 +222,7 @@ export function createModes({ world, canvas, onEvent = () => {} }) {
   function tapped(x, y) {
     if (mode === 'helm') return;
     const hit = pick(x, y);
-    if (hit) { if (mode === 'tour') tour.pause(); emit('berth', { id: hit.id }); return; }
+    if (hit) { if (mode === 'tour') tour.pause(); moved = performance.now(); emit('berth', { id: hit.id }); return; }
     if (mode === 'walk') { const p = footing(x, y); if (p) walk.walkTo(p.x, p.z); }
   }
   /** The bit of floor under the pointer, on foot. */
@@ -241,12 +243,17 @@ export function createModes({ world, canvas, onEvent = () => {} }) {
     if (mode === 'orbit') orbit.wake();
     if (mode === 'helm') helm.wheelZoom(dy); else mine().wheel(dy, e.clientX, e.clientY);
   }
-  const lost = () => { emit('pointer', { locked: document.pointerLockElement === canvas }); };
   const noMenu = (e) => e.preventDefault();
-  const twice = (e) => { if (enabled && mode === 'walk' && e.button === 0 && !rig.touch) walk.lockPointer(); };
+  // The second press of a double click would land on whatever the first one opened or uncovered. Drop it.
+  let moved = -1e4, press = { x: 0, y: 0 }, echo = false;
+  function again(e) {
+    if (e.type === 'pointerdown') { echo = performance.now() - moved < 350 && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 32; press = { x: e.clientX, y: e.clientY }; }
+    else if (!e.detail) return; // the keyboard's own click
+    if (echo) { e.stopPropagation(); e.preventDefault(); }
+  }
   const letGo = () => { keys.clear(); fingers.clear(); drag = pinch = null; };
-  const on = [[window, 'keydown', onKey], [window, 'keyup', offKey], [window, 'blur', letGo], [canvas, 'pointerdown', down], [canvas, 'pointermove', shift], [canvas, 'pointerup', lift], [canvas, 'pointercancel', lift], [canvas, 'lostpointercapture', lift], [canvas, 'contextmenu', noMenu], [canvas, 'dblclick', twice], [document, 'pointerlockchange', lost]];
-  on.forEach(([t, n, f]) => t.addEventListener(n, f));
+  const on = [[window, 'keydown', onKey], [window, 'keyup', offKey], [window, 'blur', letGo], [canvas, 'pointerdown', down], [canvas, 'pointermove', shift], [canvas, 'pointerup', lift], [canvas, 'pointercancel', lift], [canvas, 'lostpointercapture', lift], [canvas, 'contextmenu', noMenu], [window, 'pointerdown', again, true], [window, 'click', again, true]];
+  on.forEach(([t, n, f, early]) => t.addEventListener(n, f, early));
   canvas.addEventListener('wheel', wheel, { passive: false });
   canvas.style.touchAction = 'none';
   const watch = new ResizeObserver(() => { size.w = canvas.clientWidth || size.w; size.h = canvas.clientHeight || size.h; });
@@ -286,11 +293,11 @@ export function createModes({ world, canvas, onEvent = () => {} }) {
     },
     status: () => (mode === 'walk' ? walk.status() : mode === 'helm' ? helm.status() : mode === 'tour' ? tour.status() : orbit.status()),
     /** false while a dialog is open: input is ignored, walking and steering stand still. */
-    setEnabled(v) { enabled = !!v; if (!enabled) { letGo(); walk.unlock(); } },
+    setEnabled(v) { enabled = !!v; if (!enabled) letGo(); },
     get enabled() { return enabled; },
     /** Pixels of the canvas covered by panels on each side. The view recentres on what is left. */
     setInsets({ left = 0, right = 0, top = 0, bottom = 0 } = {}) { inset.tx = (right - left) / 2; inset.ty = (bottom - top) / 2; },
-    dispose() { on.forEach(([t, n, f]) => t.removeEventListener(n, f)); canvas.removeEventListener('wheel', wheel); watch.disconnect(); },
+    dispose() { on.forEach(([t, n, f, early]) => t.removeEventListener(n, f, early)); canvas.removeEventListener('wheel', wheel); watch.disconnect(); },
   };
 
   orbit.settle(orbit.fromView(STATION.whole.view)); orbit.station = 'whole';

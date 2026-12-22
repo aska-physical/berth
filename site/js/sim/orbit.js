@@ -13,13 +13,16 @@ export const damp = (a, b, rate, dt) => b + (a - b) * Math.exp(-rate * dt);
 /** Shortest way round from angle a to angle b. */
 export const turn = (a, b) => { const d = (b - a) % (2 * Math.PI); return d > Math.PI ? d - 2 * Math.PI : d < -Math.PI ? d + 2 * Math.PI : d; };
 
+/** The phase in which a station's part of the marina opens. */
+export const opensIn = ({ piers, land }, id) => ({ pierD: piers.at(-1), stack: land.stack, yard: land.yard })[id]?.phase || 1;
+
 /**
  * The lowest height a camera may have over (x, z): roofs with sloping skirts, so
  * a camera is lifted over a building early and gently instead of at the wall.
  */
 export function skyline(layout) {
   const { clubhouse, shop, stack, cabins, yard } = layout.land;
-  const tall = [[clubhouse, 50, 1], [shop, 34, 1], [stack, 70, 2], [yard, 40, 1], ...cabins.map((c) => [c, 24, 3])];
+  const tall = [[clubhouse, 50, 1], [shop, 34, 1], [stack, 70, 2], [yard, 40, yard.phase], ...cabins.map((c) => [c, 24, 3])];
   return (x, z, phase = 2) => {
     let y = 0;
     for (const [r, h, p] of tall) {

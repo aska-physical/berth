@@ -2,8 +2,8 @@
 // Everything on it is measured from the model: change the model and this moves.
 // The drawing helpers at the top are shared with mix.js and layout-check.js.
 
-import { LAYOUT } from '../model/layout.js';
-import { BAND, BANDS, HEADLINE, DOCK, ASSUMED, PHASES } from '../model/reference.js';
+import { LAYOUT, turningRoom } from '../model/layout.js';
+import { BAND, HEADLINE, DOCK, ASSUMED, PHASES } from '../model/reference.js';
 import { STATION } from '../model/stations.js';
 import { runChecks, STATUS } from '../model/checks.js';
 import { esc, flag, proofChip, reducedMotion } from '../shared/ui.js';
@@ -82,6 +82,7 @@ export const press = (root, name, value) => root.querySelectorAll(`[data-${name}
 
 // ── The seven zones ──────────────────────────────────────────────
 const L = LAYOUT, land = L.land, E = L.breakwater.entrance;
+const TURN = turningRoom(L).reduce((a, b) => (b.width < a.width ? b : a)); // the tightest of the four
 const pierOf = Object.fromEntries(L.piers.map((p) => [p.id, p]));
 const berthsOn = (id) => L.berths.filter((b) => b.pier === id);
 const PIER_STATION = { A: 'pierA', B: 'guest', D: 'pierD' };
@@ -98,7 +99,7 @@ const ZONES = [
   { id: 'fuel', name: 'Fuel and pump-out', fact: 'Far end, near the way in', station: 'fuel', phase: 1 },
   { id: 'parking', name: 'Parking', fact: `${HEADLINE.carSpaces} spaces`, station: 'parking', phase: 1 },
   { id: 'stack', name: 'Dry stack', fact: `${HEADLINE.dryStack} boats`, station: 'stack', phase: 2 },
-  { id: 'yard', name: 'Service yard', fact: 'Repairs in one place', station: 'yard', phase: 1 },
+  { id: 'yard', name: 'Service yard', fact: 'Repairs in one place', station: 'yard', phase: 2 },
   { id: 'entrance', name: 'Entrance and breakwater', fact: `${Math.round(E.width)} ft clear`, station: 'entrance', phase: 1 },
 ];
 const stationFor = (zone, pier) => (zone === 'piers' ? (pier === 'C' ? PIER_C : STATION[PIER_STATION[pier]]) : STATION[ZONES.find((z) => z.id === zone).station]);
@@ -245,14 +246,14 @@ export function mountPlan(el) {
     const body = {
       berths: `<p><strong>Phase ${p.id}, ${p.name.toLowerCase()}.</strong> ${p.line} <span class="num">${built.b} berths, ${built.d} in dry stack, ${built.c} car spaces.</span></p>
         <ul class="rd-key">${key('boat', 'Berth')}${key('guest', 'Guest berth')}${key('flex', 'Flex finger, removable')}${st.phase < 3 ? key('ghost', 'Later phase') : ''}</ul>`,
-      lanes: `<p><strong>Every lane is ${L.factor} times the longest boat beside it.</strong> That meets the minimum for motor boats. Sailing boats turn wider, and guidance asks for 1.75.<span class="eng"> At 1.75 the widest lane goes from ${r1(Math.max(...L.fairways.map((f) => f.width)))} to ${r1(1.75 * Math.max(...L.fairways.map((f) => f.longest)))} ft.</span></p>
+      lanes: `<p><strong>Every lane is ${L.factor} times the longest boat beside it.</strong> That meets the minimum for motor boats. Sailing boats turn wider, and guidance asks for 1.75. Past the pier ends the tightest spot is off Pier ${TURN.pier}: a ${Math.round(TURN.width)} ft circle, where a ${ASSUMED.designBoatMax} ft boat needs ${L.turning}.<span class="eng"> At 1.75 the widest lane goes from ${r1(Math.max(...L.fairways.map((f) => f.width)))} to ${r1(1.75 * Math.max(...L.fairways.map((f) => f.longest)))} ft.</span></p>
         <ul class="rd-key">${key('lane', 'Lane between piers')}${key('dim', 'Clear width')}${key('track', 'Way in to a guest berth')}</ul>`,
       safety: `<div class="rd-safe">${segmented('Fire points', 'safe', [['concept', 'As first drawn'], ['proposed', 'As we propose']], st.safe)}</div>
         <p>${st.safe === 'concept'
           ? `<strong>Fire points at the gates only.</strong> The gate is at the shore end of an ${ASSUMED.gangwayLength} ft gangway. A 75&nbsp;ft reach stops before the first berth.`
           : `<strong>${firePoints(75, st.phase)} extinguishers and ${firePoints(150, st.phase)} hose connections${st.phase === 1 ? ' on the two Phase 1 piers' : ''}.</strong> Extinguishers sit no more than 75 ft apart, from the shore to the last boat on every pier.`}</p>
         <ul class="rd-key">${st.safe === 'concept' ? key('gate', 'Fire point at a gate') + key('far', 'Out of reach') : key('ext', 'Extinguisher, every 75 ft') + key('hose', 'Hose connection, every 150 ft') + key('near', 'In reach')}</ul>`,
-      routes: `<p><strong>The promenade and the forklift lane never cross.</strong> The promenade ends ${routeGap}&nbsp;ft before the lane starts. One crossing is left to solve: the fuel dock gate is beyond the lane, so staff who walk to it cross at the quay.<span class="eng"> That needs a marked stop. The layout check does not test it.</span></p>
+      routes: `<p><strong>The promenade and the forklift lane never cross.</strong> The promenade ends ${routeGap}&nbsp;ft before the lane starts. One crossing is left to solve: the fuel dock gate is beyond the lane, so anyone who walks to it crosses at the quay. It needs a gate and a warning light, closed while the forklift runs. <a href="#check-forklift">See the check</a></p>
         <ul class="rd-key">${key('walk', 'People on foot')}${key('lift', st.phase > 1 ? 'Forklift, dry stack to water' : 'Forklift lane, used from Phase 2')}</ul>`,
     };
     n.innerHTML = body[st.layer];
@@ -524,7 +525,6 @@ function drawing(id) {
     + lab((f.x0 + f.x1) / 2, 118, `${txt(`${Math.round(f.width)}`, 'dimt halo', 0, -7)}`, { max: 0.42 })
     + lab((f.x0 + f.x1) / 2 - (f === L.fairways[2] ? 12 : 0), 330, txt(`${L.factor} × a ${f.longest} ft boat`, 'wetl', 0, 5), { rot: -90, min: 0.42 })).join('')
     + lab(fu.x - 6 - fu.queueWidth / 2, (fu.z0 + fu.z1) / 2, txt('Fuel queue', 'wetl', 0, 5), { rot: -90, min: 0.5 });
-  const A = pierOf.A, turnC = { x: A.x, z: A.z1 + DOCK.tHead + BAND.s60.width + L.turning / 2 }; // the tightest of the four
   const guest = L.berths.find((b) => b.id === 'B6') || L.berths.find((b) => b.guest && b.side === 'E');
   const fB = L.fairways[2], fx = (fB.x0 + fB.x1) / 2 + 13, m = E.mid, far = pierOf.D.z1 + DOCK.tHead + BAND.s60.width + 78;
   const track = `M${m.x + 118} ${m.z - 52}L${r1(m.x)} ${r1(m.z)}C${r1(m.x - 80)} ${r1(m.z + 50)} ${r1(m.x - 190)} ${far} ${r1(m.x - 330)} ${far + 4}C${fx + 70} ${far + 8} ${fx} ${far - 30} ${fx} ${far - 130}V${guest.z + 26}Q${fx} ${r1(guest.z)} ${fx - 22} ${r1(guest.z)}H${r1(guest.x + 12)}`;
@@ -587,13 +587,12 @@ function drawing(id) {
       <path class="lift-lane" d="${rectPath(land.lane.x0, land.lane.z0, land.lane.x1, land.lane.z1)}"/>
       <g class="p2 item"><path class="ghost inkg" d="${rectPath(sk.x0, sk.z0, sk.x1, sk.z1)}"/><g class="real"><path class="slab" d="${rectPath(sk.x0, sk.z0, sk.x1, sk.z1)}"/><path class="racks" d="${racks}"/><path class="rboats" d="${rackBoats}"/><path class="walk" d="${rectPath(land.launch.x - 14, 0, land.launch.x - 10, land.launch.length)}${rectPath(land.launch.x + 10, 0, land.launch.x + 14, land.launch.length)}"/></g></g>`)}
     ${zone('yard', 'Service yard', rectPath(yd.x0, yd.z0, yd.x1, yd.z1) + rectPath(lf.x - 18, 0, lf.x + 18, lf.length), `
-      <path class="slab" d="${rectPath(yd.x0, yd.z0, yd.x1, yd.z1)}"/>
-      <g class="p2 item"><path class="ghost inkg" d="${bays}"/><g class="real"><path class="build" d="${bays}"/><path class="wash" d="${rectPath(lf.x - 17, yd.z1 - 46, lf.x + 17, yd.z1 - 8)}"/><path class="walk" d="${rectPath(lf.x - lf.gap / 2 - 4, 0, lf.x - lf.gap / 2, lf.length)}${rectPath(lf.x + lf.gap / 2, 0, lf.x + lf.gap / 2 + 4, lf.length)}"/></g></g>`)}
+      <g class="p2 item"><path class="ghost inkg" d="${rectPath(yd.x0, yd.z0, yd.x1, yd.z1)}"/><g class="real"><path class="slab" d="${rectPath(yd.x0, yd.z0, yd.x1, yd.z1)}"/><path class="build" d="${bays}"/><path class="wash" d="${rectPath(lf.x - 17, yd.z1 - 46, lf.x + 17, yd.z1 - 8)}"/><path class="walk" d="${rectPath(lf.x - lf.gap / 2 - 4, 0, lf.x - lf.gap / 2, lf.length)}${rectPath(lf.x + lf.gap / 2, 0, lf.x + lf.gap / 2 + 4, lf.length)}"/></g></g>`)}
 
     <g class="over o-lanes" aria-hidden="true">${laneArt}
-      <circle class="turn" cx="${turnC.x}" cy="${r1(turnC.z)}" r="${L.turning / 2 - 1}"/><path class="dim" d="${dimArrow(turnC.x - L.turning / 2 + 2, turnC.z, turnC.x + L.turning / 2 - 2, turnC.z, 10)}"/>
+      <circle class="turn" cx="${TURN.x}" cy="${TURN.z}" r="${TURN.width / 2 - 1}"/><path class="dim" d="${dimArrow(TURN.x - TURN.width / 2 + 2, TURN.z, TURN.x + TURN.width / 2 - 2, TURN.z, 10)}"/>
       <path class="track" id="${id}-track" d="${track}"/><g data-run="track" data-secs="17"><path class="mover" d="${hull(0, 0, 34, 11.5, 1)}"/></g>
-      ${laneLabels}${lab(turnC.x, turnC.z, `<rect class="plate" x="-68" y="-11" width="136" height="22" rx="3"/>${txt(`Turning room ${L.turning} ft`, 'dimt', 0, 5)}`, { min: 0.42 })}</g>
+      ${laneLabels}${lab(TURN.x, TURN.z, `<rect class="plate" x="-68" y="-11" width="136" height="22" rx="3"/>${txt(`Turning room ${Math.round(TURN.width)} ft`, 'dimt', 0, 5)}`, { min: 0.42 })}</g>
     <g class="over o-routes" aria-hidden="true">
       <path class="w-land" d="${walkLand}"/><path class="w-land p2only" d="${walkLand2}"/><path class="w-sea" d="${walkSea(1)}"/><path class="w-sea p2only" d="${walkSea(2)}"/>
       <path class="f-route" id="${id}-lift" d="${liftRoute}"/><g class="p2only"><g data-run="lift" data-secs="16" data-back="1"><path class="fork" d="M-9 -6h12v12h-12zM3 -5h13M3 5h13"/><path class="fboat" d="${hull(19, 0, 9, 26, 1)}"/></g></g>

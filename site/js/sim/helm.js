@@ -302,7 +302,7 @@ export function createHelm(rig) {
     if (len !== length || !hull) { length = len; buildHull(); }
     const berth = choose(), b0 = begin();
     vacate(berth.clear); ring(berth.id); hull.clearWake?.();
-    run = { berth, track: lay(berth), near: 0, t: 0, going: false, touches: 0, tight: FAR, quiet: 0, against: 0, inside: false, done: null, hold: 0, stuck: 0 };
+    run = { berth, track: lay(berth), phase: state.phase, near: 0, t: 0, going: false, touches: 0, tight: FAR, quiet: 0, against: 0, inside: false, done: null, hold: 0, stuck: 0 };
     const p1 = run.track.pts[3];
     Object.assign(s, { x: b0.x, z: b0.z, h: Math.atan2(p1.x - b0.x, -(p1.z - b0.z)), vx: 0, vz: 0, r: 0, lever: 0, wheel: 0 });
     rig.lever.on = false; rig.lever.value = 0;
@@ -311,7 +311,16 @@ export function createHelm(rig) {
     root.visible = guide.visible = true;
   }
 
-  const started = () => rig.emit('helm', { state: 'entered', length, berth: run.berth.id, berths: run.berth.ids });
+  const tell = (word) => rig.emit('helm', { state: word, length, berth: run.berth.id, berths: run.berth.ids });
+  /** True while the lane on the marks is still the one to use. It changes when Pier C comes or goes. */
+  const sameLane = () => choose().lane.id === run.berth.lane.id;
+  /** Back from a look round: the boat has waited in neutral where it was left, and the clock with it. */
+  function resume() {
+    Object.assign(s, { vx: 0, vz: 0, r: 0, lever: 0, wheel: 0 }); run.going = false;
+    vacate(run.berth.clear); ring(run.berth.id);
+    survey(); solidsAge = 0; measure();
+    root.visible = guide.visible = true;
+  }
 
   function physics(dt) {
     const k = rig.keys, touch = rig.lever;
@@ -396,6 +405,7 @@ export function createHelm(rig) {
     const name = b.both ? `Berths ${b.ids.join(' and ')}` : `Berth ${b.id}`;
     const left = (pts.length - 1 - i) * run.track.step;
     if (run.stuck > 1.6) return `You are against the ${run.what}. ${say('Back off with S, or press R to start again.', 'Pull the lever back, or start again.')}`;
+    if (!run.going && i) return say('Hold W to carry on.', 'Push the lever up to carry on.');
     if (!run.going) return say('Hold W to go ahead. Aim for the gap.', 'Push the lever up. Aim for the gap.');
     if (run.nearIn) {
       const togo = (s.x - b.parkX) * b.dir; // feet still to run into the berth
@@ -414,7 +424,7 @@ export function createHelm(rig) {
       return (run.track.gate - i) * run.track.step > 110 ? 'Follow the pink marks between the two lights.' : 'Red light on your left, green on your right. Go between them.';
     }
     if (run.off > 55 && left > 120) return 'Come back to the pink marks.';
-    if (i < run.track.laneFrom - 16) return Math.abs(err) > 0.5 ? `Turn ${side} and follow the pink marks.` : 'Go round the end of Pier D and past the pier ends.';
+    if (i < run.track.laneFrom - 16) return Math.abs(err) > 0.5 ? `Turn ${side} and follow the pink marks.` : `${state.phase >= pier.D.phase ? 'Go round the end of Pier D and' : 'Go'} past the pier ends.`;
     if (i < run.track.laneFrom) return `Turn right, into the lane between Piers ${b.lane.between.join(' and ')}.`;
     if (left > 170) return Math.abs(err) > 0.35 ? `Turn ${side}. Stay in the middle of the lane.` : `Stay in the middle. ${name} ${b.both ? 'are' : 'is'} on your ${hand}, about ${Math.max(100, Math.round((left - 60) / 100) * 100)} ft ahead.`;
     const square = b.dir > 0 ? -Math.PI / 2 : Math.PI / 2, off = turn(s.h, square), abeam = s.z - b.z;
@@ -437,8 +447,19 @@ export function createHelm(rig) {
     get length() { return length; }, get boat() { return hull; }, get run() { return run; }, get throttle() { return s.lever; }, get wheel() { return s.wheel; }, s,
     get berthed() { return !!run?.done; },
     speed: () => Math.hypot(s.vx, s.vz) / KN,
-    restart(len) { restart(len); rig.cut(); started(); },
-    enter({ length: len } = {}) { restart(len || length); started(); },
+    restart(len) { restart(len); rig.cut(); tell('entered'); },
+    /** Is there a run to carry on with? Not when a boat or a fresh start is asked for. */
+    goesOn: ({ length: len, restart: afresh } = {}) => !!run && !run.done && !len && !afresh && sameLane(),
+    enter(o = {}) {
+      if (o.saved) { restart(o.length); Object.assign(s, o.saved.boat); Object.assign(run, o.saved.run); Object.assign(cam, { h: s.h }); }
+      if (o.saved || api.goesOn(o)) { resume(); tell('resumed'); } else { restart(o.length || length); tell('entered'); }
+    },
+    /** What enter() needs to carry on with this run after the marina has been built afresh. */
+    get saved() {
+      if (!run || run.done) return null;
+      const { near, t, touches, tight, entered, inside } = run;
+      return { length, saved: { boat: { x: s.x, z: s.z, h: s.h }, run: { near, t, touches, tight, entered, inside } } };
+    },
     leave() { const done = !!run?.done; guide.visible = false; ring(null); hull.setWake?.(0); if (!done) { root.visible = false; hull.clearWake?.(); vacate([]); } rig.emit('helm', { state: 'left', berthed: done }); },
     /** 'chase' follows the boat. 'above' looks down on the lane. */
     get view() { return view; }, set view(k) { view = k === 'above' ? 'above' : 'chase'; },
@@ -450,6 +471,7 @@ export function createHelm(rig) {
     update(dt) {
       if (!run) return;
       if ((solidsAge += dt) > 1) { solidsAge = 0; survey(); if (!run.done) ring(run.berth.id); }
+      if (!run.done && state.phase !== run.phase) { run.phase = state.phase; if (!sameLane()) { api.restart(length); return; } }
       meet();
       if (rig.keys.tap('KeyR')) { api.restart(length); return; }
       if (rig.keys.tap('KeyV')) api.view = view === 'chase' ? 'above' : 'chase';
@@ -474,7 +496,7 @@ export function createHelm(rig) {
       if ((nextClear -= dt) <= 0) {
         nextClear = 0.09; measure();
         const lane = laneAt(s.x, s.z); run.lane = lane;
-        if (!run.done && run.inside && !run.nearIn && s.z - run.berth.z > length * 0.55) { run.tight = Math.min(run.tight, out.gap); }
+        if (!run.done && lane && !run.nearIn && s.z - run.berth.z > length * 0.55) { run.tight = Math.min(run.tight, out.gap); }
       }
       swing.idle += dt;
       if (swing.idle > 2.2 && Math.abs(s.lever) > 0.02) { swing.yaw = damp(swing.yaw, 0, 1.1, dt); swing.tilt = damp(swing.tilt, 0, 1.1, dt); }

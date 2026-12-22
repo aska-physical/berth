@@ -410,6 +410,7 @@ export async function create(ctx) {
   const tilt = (yaw, gainP, gainR) => { const s = Math.sin(yaw), c = Math.cos(yaw); return [-(mo.sx * s + mo.sz * c) * gainP, (mo.sx * c - mo.sz * s) * gainR]; };
 
   const wanted = (b) => {
+    if (live.k[b.phase - 1] < 0.97) return false; // boats leave before their pier goes, and come once it stands
     const out = live.fingersOut, going = state.fingersOut;
     if (b.type === 'cat') return going > 0.5 && out > 0.88 && b.at < live.filled + 1e-3;
     if (b.berth.flexPair && (going > 0.02 || out > 0.06)) return false;
@@ -567,7 +568,9 @@ export async function create(ctx) {
       return { occupied, type: occupied ? shown.type : null, length: occupied ? Math.round(shown.length) : 0, beam: occupied ? Math.round(shown.beam * 10) / 10 : 0 };
     },
     /** Ring a berth in magenta, or pass null to clear it. */
-    highlight(id) { marked = byId[id] || null; mark(); },
+    highlight(id) { const was = marked; marked = byId[id] || null; mark(); if (marked !== was) ctx.wake?.(); }, // the helm asks again every second
+    /** True while a visitor's own boat moves or its wake still shows. The helm keeps its boat, hidden, after they leave. */
+    get underWay() { return [...own].some((g) => { const d = g.userData.sea; return g.parent?.visible && (Math.abs(d.speed) > 0.05 || d.crumbs.some((c) => c.v > 1)); }); },
 
     /**
      * A boat for the visitor to drive. Add it to the scene, set position.x, position.z

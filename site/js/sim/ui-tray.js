@@ -3,7 +3,7 @@
 
 import { PHASES, CALC_DEFAULTS, ASSUMED } from '../model/reference.js';
 import { calculate, money, moneyShort, pct } from '../model/finance.js';
-import { estimate, verdict } from '../model/sizer.js';
+import { estimate, verdict, phaseOne } from '../model/sizer.js';
 import { gangwayTideLimit } from '../model/checks.js';
 import { el, esc, slider, segments, clock, CLOSE, makeSheet } from './ui-kit.js';
 import { createTideDrawing, createSunPath, createTraces } from './ui-draw.js';
@@ -14,9 +14,12 @@ const LIMIT = gangwayTideLimit();
 const START = { tide: 0.6, tideRange: ASSUMED.tideRange, hour: 18.7, storm: 0, phase: 2, filled: CALC_DEFAULTS.filled, fingersOut: 0 };
 
 // Build costs the return can be tried against: the pitch's figure, then the desk
-// estimate for three kinds of site, each at its low and middle total.
+// estimate for each kind of site, at its low and middle total. Where a tenant
+// builds, the marina also loses that rent, so each case brings its other income.
 const V = verdict();
-const BUILDS = [{ id: 'test', build: V.test.build }, ...V.cases.flatMap((c, i) => ['low', 'mid'].map((k) => ({ id: `${i}${k}`, build: c[k].build })))];
+const BUILDS = [{ id: 'test', build: V.test.build, other: CALC_DEFAULTS.other }, ...V.cases.flatMap((c) => ['low', 'mid'].map((k) => ({ id: `${c.id}-${k}`, build: c[k].build, other: c.other, note: c.note })))];
+const returns = (q, filled) => calculate({ filled, build: q.build, other: q.other });
+const ONE = phaseOne();
 const COST = { 1: estimate({ phase: 1 }).total, 2: estimate({ phase: 2 }).total };
 
 export function createTray(host, app) {
@@ -64,7 +67,7 @@ export function createTray(host, app) {
   // ── Sky ─────────────────────────────────────────────────────────
   const sun = createSunPath(world);
   const traces = createTraces(world);
-  const hour = slider({ id: 's-hour', label: 'Time of day', min: 0, max: 24, step: 0.1, value: world.state.hour, format: (v) => clock(v), onInput: (v) => app.set({ hour: v === 24 ? 0 : v }) });
+  const hour = slider({ id: 's-hour', label: 'Time of day', min: 0, max: 23.9, step: 0.1, value: world.state.hour, format: (v) => clock(v), onInput: (v) => app.set({ hour: v }) });
   const quick = el(`<div class="quick" role="group" aria-label="Jump to a time">${[['6.4', 'Dawn'], ['12.5', 'Noon'], ['18.7', 'Evening'], ['21.4', 'Night']].map(([h, n]) => `<button type="button" data-h="${h}">${n}</button>`).join('')}</div>`);
   quick.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { app.set({ hour: Number(b.dataset.h) }); app.announce(`${b.textContent}.`); } });
   const storm = slider({ id: 's-storm', label: 'Weather outside', min: 0, max: 1, step: 0.01, value: world.state.storm, format: WEATHER, onInput: (v) => app.set({ storm: v }) });
@@ -93,7 +96,7 @@ export function createTray(host, app) {
         <div class="cost-row ${p < 2 ? 'later' : ''}"><span>1 and 2</span><div><i class="c2" style="left:${x(COST[2].low)};right:calc(100% - ${x(COST[2].mid)})"></i></div><b class="num">${m(COST[2].low)}–${Math.round(COST[2].mid / 1e6)}m</b></div>
         <div class="cost-test" style="--at:${CALC_DEFAULTS.build / axis}"><span>$22m, the test figure</span></div>
       </figure>
-      <p class="finding">${p === 1 ? 'Phase 1 has to carry the whole breakwater on 140 boats. That is why a site that is already calm matters most.' : p === 2 ? 'Phase 2 is the cheaper half: the breakwater, the entrance and the clubhouse are already there.' : 'Nothing here is built until the part before it has paid.'}</p>
+      <p class="finding">${p === 1 ? `Phase 1 has to carry the whole breakwater on 140 boats. On its own, on an open coast, it returns about ${pct(ONE.low.returnOnBuild)} a year in the low case and ${pct(ONE.mid.returnOnBuild)} in the middle. That is why a site that is already calm matters most.` : p === 2 ? 'Phase 2 is the cheaper half: the breakwater, the entrance and the clubhouse are already there.' : 'Nothing here is built until the part before it has proved itself.'}</p>
       <p class="ctl-note">A desk estimate from our own drawing at US prices. Not a quote.</p>`;
     phaseBody.querySelector('[data-next]').addEventListener('click', () => { step(p < 3 ? p + 1 : 1); phaseBody.querySelector('[data-next]')?.focus({ preventScroll: true }); });
   }
@@ -109,18 +112,21 @@ export function createTray(host, app) {
   const list = el(`<fieldset class="builds"><legend>Return a year if it costs this to build</legend>
     <div class="b-row"><span>Test figure in the pitch</span>${cell('test', 'Test figure in the pitch')}</div>
     <div class="b-row b-head" aria-hidden="true"><span>Our desk estimate</span><small>Low</small><small>Middle</small></div>
-    ${V.cases.map((c, i) => `<div class="b-row" title="${esc(c.note)}"><span>${esc(c.name)}</span>${cell(`${i}low`, `${c.name}, low`)}${cell(`${i}mid`, `${c.name}, middle`)}</div>`).join('')}</fieldset>`);
-  list.addEventListener('change', (e) => { build = BUILDS.find((b) => b.id === e.target.value); drawMoney(); app.announce(`Build cost ${moneyShort(build.build)}. Return ${pct(calculate({ filled: world.state.filled, build: build.build }).returnOnBuild)}.`); });
+    ${V.cases.map((c) => `<div class="b-row" title="${esc(c.note)}"><span>${esc(c.name)}</span>${cell(`${c.id}-low`, `${c.name}, low`)}${cell(`${c.id}-mid`, `${c.name}, middle`)}</div>`).join('')}</fieldset>`);
+  list.addEventListener('change', (e) => { build = BUILDS.find((b) => b.id === e.target.value); drawMoney(); app.announce(`Build cost ${moneyShort(build.build)}. Return ${pct(returns(build, world.state.filled).returnOnBuild)}.`); });
+  const caseNote = el('<p class="ctl-note"></p>');
   pane('money').append(filled.node, table, list,
-    el('<p class="finding">The test build cost does not hold up at US prices. It comes near only where the water is already calm and a tenant pays for the buildings. So the site decides.</p>'),
+    caseNote, el('<p class="finding">The test build cost does not hold up at US prices. It comes near only where the water is already calm and a tenant pays for the buildings. So the site decides.</p>'),
     el('<p class="ctl-note">240 berths at $850 a month, before loan and tax. Real sites need their own rents and prices.</p>'));
   function drawMoney() {
     const f = world.state.filled;
-    const a = calculate({ filled: f, build: build.build }), b = calculate({ filled: 0.6, build: build.build });
+    const a = returns(build, f), b = returns(build, 0.6);
+    caseNote.hidden = !build.note;
+    caseNote.textContent = !build.note ? '' : `${build.note}${build.other < CALC_DEFAULTS.other ? ` That takes other income down to ${money(build.other)} a year.` : ''}`;
     table.querySelector('[data-now]').textContent = `Now, ${Math.round(f * 100)}%`;
     for (const [sel, r] of [['c', a], ['b', b]]) table.querySelectorAll(`[data-${sel}]`).forEach((td) => { const k = td.dataset[sel]; td.textContent = k === 'returnOnBuild' ? pct(r[k]) : money(r[k]); });
     for (const q of BUILDS) {
-      const r = calculate({ filled: f, build: q.build }).returnOnBuild;
+      const r = returns(q, f).returnOnBuild;
       list.querySelector(`[data-r="${q.id}"]`).textContent = pct(r);
       list.querySelector(`[data-v="${q.id}"]`).style.setProperty('--v', (r / 0.1).toFixed(3));
     }

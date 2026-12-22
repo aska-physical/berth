@@ -4,7 +4,7 @@
 import { STATION } from '../model/stations.js';
 import { ASSUMED } from '../model/reference.js';
 import { flag } from '../shared/ui.js';
-import { el, esc, fit2d, clamp, lerp } from './ui-kit.js';
+import { el, esc, fit2d, clamp, lerp, segments } from './ui-kit.js';
 
 const BOATS = [30, 40, 60];
 
@@ -18,7 +18,7 @@ export function createTourNote(host, app) {
   </section>`);
   host.append(node);
   const q = (s) => node.querySelector(s);
-  let was = '', paused = null;
+  let was = '', built = true, paused = null;
   node.addEventListener('click', (e) => {
     const t = e.target.closest('[data-t]')?.dataset.t;
     if (!t) return;
@@ -26,6 +26,7 @@ export function createTourNote(host, app) {
     if (t === 'stay') app.pickStation(s.id || 'whole');
     else if (t === 'pause') (s.paused ? app.modes.tour.resume() : app.modes.tour.pause());
     else app.modes.tour[t]();
+    if (t !== 'stay' && e.detail) app.modes.rig.canvas.focus({ preventScroll: true }); // after a mouse click, Space goes back to pausing the tour
   });
   return {
     node,
@@ -33,15 +34,16 @@ export function createTourNote(host, app) {
       const s = app.modes.status() || {};
       const st = STATION[s.id];
       if (s.paused !== paused) { paused = s.paused; q('[data-t="pause"]').textContent = paused ? 'Carry on' : 'Pause'; }
-      if (!st || s.id === was) return;
-      was = s.id;
+      if (!st || (s.id === was && s.built === built)) return;
+      was = s.id; built = s.built;
+      const later = built ? '' : 'Comes in Phase 2. Not built yet.';
       q('h2').innerHTML = `${st.pier ? flag(st.pier) : ''}<span class="${st.water ? 'wet' : 'dry'}">${esc(st.name)}</span>`;
       q('.note-n').textContent = `Stop ${s.index + 1} of ${s.total}`;
-      q('.note-text').textContent = st.plain;
+      q('.note-text').innerHTML = `${later && `<b>${later}</b> `}${esc(st.plain)}`;
       q('[data-t="prev"]').disabled = s.index === 0;
       q('[data-t="next"]').textContent = s.index === s.total - 1 ? 'Finish' : 'Next stop';
       node.querySelector('.note-bar i').style.transform = `scaleX(${(s.index + 1) / s.total})`;
-      app.announce(`Stop ${s.index + 1} of ${s.total}. ${st.name}. ${st.plain}`);
+      app.announce(`Stop ${s.index + 1} of ${s.total}. ${st.name}. ${later && `${later} `}${st.plain}`);
     },
     reset() { was = ''; },
   };
@@ -60,7 +62,9 @@ export function createWalkNote(host, app) {
     setNear(n) {
       id = n;
       near.hidden = !n || app.openId === n;
-      if (n) near.innerHTML = `<span>About ${STATION[n].water ? `<em class="wet">${esc(STATION[n].short)}</em>` : esc(STATION[n].short)}</span>${app.touch ? '' : '<kbd>Enter</kbd>'}`;
+      if (!n) return;
+      const name = esc(STATION[n].short).replace(/^The /, 'the ');
+      near.innerHTML = `<span>About ${STATION[n].water ? `<em class="wet">${name}</em>` : name}</span>${app.touch ? '' : '<kbd>Enter</kbd>'}`;
     },
     refresh() { this.setNear(id); },
     update() {
@@ -81,9 +85,14 @@ export function createHelmNote(host, app) {
       <div class="speed"><p><b class="num" data-k></b> knots</p><div class="speed-bar" aria-hidden="true"><i></i><em></em></div><p class="speed-word small"></p></div>
       <figure class="lane"><canvas aria-hidden="true"></canvas><figcaption class="sr"></figcaption></figure>
       <div class="lane-word"><p class="lane-name wet"></p><p class="lane-ratio"></p><div class="ratio" aria-hidden="true"><i></i><em></em></div></div>
+      <button type="button" class="btn line h-again">Start again</button>
     </div>
   </section>`);
   host.append(node);
+  let len = 0;
+  const boats = segments({ label: 'Boat length', cls: 'h-boats', options: BOATS.map((b) => ({ value: b, label: `${b} ft`, title: `Bring in a ${b} ft boat` })), onPick: (b) => { if (b !== len) app.sail(b); } });
+  node.querySelector('.h-again').after(boats.node);
+  node.querySelector('.h-again').addEventListener('click', () => app.sail(len));
   const result = el('<section class="slip result" id="helm-result" tabindex="-1" aria-labelledby="result-name" hidden></section>');
   host.append(result);
   const q = (s) => node.querySelector(s);
@@ -126,6 +135,7 @@ export function createHelmNote(host, app) {
     update(dt) {
       const s = app.modes.status() || {};
       const f = s.fairway;
+      if (s.length !== len) { len = s.length; boats.set(len); }
       const limit = s.limit || 5, kn = Math.abs(s.knots || 0), over = !!s.over;
       put('hint', '.helm-hint', s.hint || '');
       put('knots', '[data-k]', kn.toFixed(1));
@@ -147,10 +157,10 @@ export function createHelmNote(host, app) {
       const L = r.length, n = r.touches, q2 = r.lane.ratio;
       const verdict = q2 >= 1.75 ? 'That meets even the stricter 1.75 that sailing boats want.'
         : q2 >= ASSUMED.fairwayFactor - 0.005 ? `That is the minimum for motor boats. Sailing boats want ${(1.75 * L).toFixed(0)} ft here.`
-          : `The rule is at least 1.5, so a boat this long does not belong in this lane. That is why the big berths are on Pier D, beside a 90 ft lane.`;
+          : `The rule is at least 1.5, so a boat this long does not belong in this lane. That is why the big berths go on Pier D, beside a ${app.layout.fairways.at(-1).width} ft lane.`;
       result.innerHTML = `
         <h2 id="result-name">${n ? `In berth ${esc(r.berth)}` : 'In, without a touch'}</h2>
-        <dl class="facts"><div><dt>From sea to berth</dt><dd class="num">${mins(r.time)}</dd></div><div><dt>Touches</dt><dd class="num">${n}</dd></div><div><dt>Closest you came</dt><dd class="num">${r.tightest < 1 ? 'Under 1 ft' : `${Math.round(r.tightest)} ft`}</dd></div></dl>
+        <dl class="facts"><div><dt>From sea to berth</dt><dd class="num">${mins(r.time)}</dd></div><div><dt>Touches</dt><dd class="num">${n}</dd></div><div><dt>Closest in the lane</dt><dd class="num">${r.tightest < 1 ? 'Under 1 ft' : `${Math.round(r.tightest)} ft`}</dd></div></dl>
         <p class="plain">Lane ${esc(r.lane.id)} is ${Math.round(r.lane.width)} ft wide, ${q2.toFixed(1)} times your ${L} ft boat. ${verdict}${r.overhang > 3 ? ` Your stern sticks out ${r.overhang} ft, which leaves ${r.laneLeft} ft for everyone else.` : ''}</p>
         <p class="again">Bring in another</p>
         <div class="boats">${BOATS.map((b) => `<button type="button" class="btn ${b === L ? 'line' : ''}" data-len="${b}">${b} ft boat</button>`).join('')}</div>

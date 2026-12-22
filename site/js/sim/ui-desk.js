@@ -4,7 +4,7 @@
 
 import { createWorld, pickQuality } from '../scene/world.js';
 import { LAYOUT } from '../model/layout.js';
-import { STATION } from '../model/stations.js';
+import { STATIONS, STATION } from '../model/stations.js';
 import { runChecks } from '../model/checks.js';
 import { $, view, reducedMotion } from '../shared/ui.js';
 import { createModes } from './modes.js';
@@ -26,24 +26,25 @@ const announce = makeAnnouncer($('#live'));
 /**
  * @param {object} plan the loading drawing, from ui-plan.js
  * @param {(keep: object) => void} again builds everything afresh, for a change of picture quality
- * @param {{ state: object, mode: string, station: string }} [keep] where the visitor was
+ * @param {{ state: object, mode: string, station: string, at: object }} [keep] where the visitor was
  */
 export async function openDesk(plan, again, keep) {
   const wish = store.get('quality', 'auto');
   const quality = ['low', 'high'].includes(wish) ? wish : pickQuality();
   let world, modes;
-  const canvas = el('<canvas id="view" tabindex="0" aria-label="The marina in 3D. Use the buttons below to choose how to look round."></canvas>');
+  const life = new AbortController(), { signal } = life; // everything the desk listens to on the page stops with it
+  const canvas = el('<canvas id="view" tabindex="0" role="application" aria-label="The marina in 3D. Use the buttons below to choose how to look round."></canvas>');
   stage.append(canvas);
   // Show the focus frame when Tab reaches the view, and drop it once the visitor starts to move
   let tabbed = false;
   const sawTab = (e) => { tabbed = e.key === 'Tab'; if (!tabbed) canvas.classList.remove('ring'); };
-  addEventListener('keydown', sawTab, true);
+  ['keydown', 'pointerdown'].forEach((n) => addEventListener(n, sawTab, { capture: true, signal }));
   canvas.addEventListener('focus', () => canvas.classList.toggle('ring', tabbed));
   canvas.addEventListener('blur', () => canvas.classList.remove('ring'));
   try {
     world = await createWorld({ canvas, quality, adapt: wish !== 'high', state: { ...keep?.state, motion: !reducedMotion() }, onProgress: (p) => plan.set(0.1 + p * 0.87) });
     modes = createModes({ world, canvas, onEvent: (e) => onEvent(e) });
-  } catch (e) { canvas.remove(); throw e; } // main.js turns this into a message with a way on
+  } catch (e) { life.abort(); canvas.remove(); throw e; } // main.js turns this into a message with a way on
 
   // ── The desk: one object the panels ask ─────────────────────────
   const ui = el('<div class="ui"></div>');
@@ -52,9 +53,9 @@ export async function openDesk(plan, again, keep) {
   ui.append(left, centre, right);
   root.append(tags, ui);
 
-  let ready = false, checks = null, checkedAt = null, wasMode = null, back = null, started = false;
+  let ready = false, checks = null, checkedAt = null, wasMode = null, back = null, started = false, lent = null;
   const app = {
-    world, modes, layout: world.layout, announce, quality: ['low', 'high'].includes(wish) ? wish : 'auto', touch: coarse(),
+    world, modes, signal, layout: world.layout, announce, quality: ['low', 'high'].includes(wish) ? wish : 'auto', touch: coarse(),
     set: (patch) => world.set(patch),
     checks() { if (checkedAt !== world.state.tideRange) { checkedAt = world.state.tideRange; checks = runChecks({ tideRange: checkedAt }); } return checks; },
     get openId() { return station.id; },
@@ -65,8 +66,10 @@ export async function openDesk(plan, again, keep) {
       if (layoutMode() === 'phone') centre.querySelector('.tip')?.remove();
       if (mode === 'helm') helm.start();
       if (mode === 'helm' || mode === 'tour') app.setLens(null, { quiet: true });
+      if (mode === 'orbit') takeBack();
       if (mode === 'orbit' && started) modes.flyTo('whole'); // Above always brings the whole marina back
       else modes.go(mode, opts);
+      address();
       canvas.focus({ preventScroll: true });
     },
     fly(id, { keep } = {}) {
@@ -100,15 +103,23 @@ export async function openDesk(plan, again, keep) {
     pickStation(id, byKey) { app.fly(id); app.openStation(id, { byKey }); },
     openStation(id, { byKey, from } = {}) {
       closeRivals('station');
+      if (lent?.station !== id) takeBack();
       station.show(id, { from: from || modes.mode });
+      address();
       markers.select(id);
       walk.refresh();
       opened('station', byKey);
       if (!byKey) announce(`${STATION[id].name}.`);
     },
-    openBerth(id, byKey) {
+    /** fly brings the berth into view, for a visitor who has not just clicked it. step means the card was open already. */
+    openBerth(id, { byKey, fly, step } = {}) {
       closeRivals('berth');
-      if (berth.show(id)) { opened('berth', byKey); announce(berth.words(id)); }
+      const b = berth.show(id);
+      if (!b) return;
+      if (!step) back = canvas; // whatever opened it has gone, or was the view itself
+      if (fly && modes.mode === 'orbit') { chase = false; modes.orbit.fly({ x: b.x, y: 0, z: b.z, d: Math.min(modes.orbit.target.d, 260), az: modes.orbit.target.az, pol: 1.02 }); }
+      if (!step) opened('berth', byKey);
+      announce(berth.words(id));
     },
     showPhases() { app.open('tray'); tray.pick('phases'); tray.step(1); },
 
@@ -127,16 +138,25 @@ export async function openDesk(plan, again, keep) {
       if (!p || p.node.hidden) return;
       const inside = p.node.contains(document.activeElement);
       if (p.hide) p.hide(); else p.node.hidden = true;
-      if (name === 'station') { markers.select(null); walk.refresh(); }
+      if (name === 'station') { markers.select(null); walk.refresh(); address(); }
+      if (name === 'station' || (name === 'berth' && modes.mode === 'orbit')) takeBack(); // on foot, a trench left open stays open
       bar.setTool(name, false);
       app.reflow();
-      if (inside) { if (back?.isConnected && back.offsetParent) back.focus({ preventScroll: true }); else canvas.focus({ preventScroll: true }); }
+      if (inside) {
+        reflow(); // on a phone the button to go back to is hidden until the sheet has gone
+        if (back?.isConnected && back.offsetParent) back.focus({ preventScroll: true }); else canvas.focus({ preventScroll: true });
+      }
     },
-    toggle(name, opener) {
-      if (panels[name].node.hidden) { if (opener) back = opener; app.open(name); } else app.close(name);
+    toggle(name, opener, byKey) {
+      if (name === 'map' && noRoom()) { // the tray has its place: show it now, whether or not it was open behind
+        mapSlip.hidden = true; app.close('tray');
+      }
+      if (panels[name].node.hidden) { if (opener) back = opener; app.open(name, byKey); } else app.close(name);
       if (name === 'map') store.set('map', panels.map.node.hidden ? 'off' : 'on');
     },
-    setLens(id, { quiet } = {}) {
+    /** lend: a station panel switched it on, so it goes off again with that panel. */
+    setLens(id, { quiet, lend } = {}) {
+      lent = id && lend ? { lens: id, station: station.id } : null;
       world.set({ lens: id });
       if (!quiet) announce(id ? LENS[id].said : 'Lens off.');
     },
@@ -145,10 +165,12 @@ export async function openDesk(plan, again, keep) {
     // Menu
     async setSound(on) {
       store.set('sound', on ? 'on' : 'off');
+      wantSound = on;
       try {
-        if (on && !sound) sound = (await import('./sound.js')).createSound(world, modes);
-        if (sound) await (on ? sound.on() : sound.off());
-      } catch (e) { on = false; console.warn('Sound could not start.', e); }
+        if (on) { const { createSound } = await import('./sound.js'); if (gone) return; sound ||= createSound(world, modes); }
+        if (sound) await (wantSound ? sound.on() : sound.off());
+      } catch (e) { on = wantSound = false; console.warn('Sound could not start.', e); }
+      if (gone || on !== wantSound) return; // a later press has the last word
       top.setSound(on);
       announce(on ? 'Sound on.' : 'Sound off.');
     },
@@ -169,7 +191,7 @@ export async function openDesk(plan, again, keep) {
       }
     },
   };
-  let sound = null, chase = false, flow = true, pad = { left: 0, right: 0, top: 0, bottom: 0 };
+  let sound = null, wantSound = false, chase = false, flow = true, pad = { left: 0, right: 0, top: 0, bottom: 0 };
 
   const bar = createBar(root, app);
   const top = createTop(root, app);
@@ -178,7 +200,7 @@ export async function openDesk(plan, again, keep) {
   const station = createStation(left, app);
   const berth = createBerth(left, app);
   const tray = createTray(right, app);
-  const mapSlip = el(`<section class="slip map" id="map" aria-label="Map" hidden><div class="map-in"></div><button type="button" class="x" aria-label="Close the map">${CLOSE}</button></section>`);
+  const mapSlip = el(`<section class="slip map" id="map" tabindex="-1" aria-label="Map" hidden><div class="map-in"></div><button type="button" class="x" aria-label="Close the map">${CLOSE}</button></section>`);
   right.append(mapSlip);
   mapSlip.querySelector('.x').addEventListener('click', () => app.toggle('map'));
   const map = createMap(mapSlip.querySelector('.map-in'), { layout: world.layout, onGo: (to) => goFromMap(to) });
@@ -199,13 +221,37 @@ export async function openDesk(plan, again, keep) {
     const rivals = size === 'phone' ? Object.keys(panels) : size === 'mid' && (LEFT.includes(name) || name === 'tray') ? [...LEFT, 'tray'] : LEFT.includes(name) ? LEFT : [];
     closeAll(rivals.filter((r) => r !== name && !(r === 'opening' && !started)));
   }
-  function closeAll(names) { names.forEach((n) => { if (panels[n].node.hidden) return; if (panels[n].hide) panels[n].hide(); else panels[n].node.hidden = true; if (n === 'station') markers.select(null); bar.setTool(n, false); }); app.reflow(); }
+  function closeAll(names) { names.forEach((n) => { if (panels[n].node.hidden) return; if (panels[n].hide) panels[n].hide(); else panels[n].node.hidden = true; if (n === 'station') { markers.select(null); walk.refresh(); address(); } bar.setTool(n, false); }); app.reflow(); }
+  let latest = []; // panels in the order they were opened
   function opened(name, byKey) {
+    latest = [...latest.filter((n) => n !== name), name];
     bar.setTool(name, true);
     if (layoutMode() === 'phone') panels[name].sheet?.go('half');
     app.reflow();
     if (byKey) requestAnimationFrame(() => (panels[name].node.querySelector('[role="tab"][aria-selected="true"], .seg button[aria-pressed="true"]') || panels[name].node).focus({ preventScroll: true }));
   }
+
+  /** Switch off the lens a station panel lent, unless the Lenses panel is showing it. */
+  function takeBack() {
+    if (lent && lens.node.hidden) app.setLens(null, { quiet: true });
+    lent = null;
+  }
+
+  // ── The address: simulation.html#helm, #pierA or #tide opens straight there ──
+  const modeIn = (name) => (MODES.some((m) => m.id === name) ? name : name === 'above' ? 'orbit' : null);
+  const known = (name) => !!modeIn(name) || name === 'tide' || STATIONS.some((s) => s.id === name);
+  const hash = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } }; // a link cut short is no address
+  function visit(name) {
+    if (modeIn(name)) app.go(modeIn(name));
+    else if (name === 'tide') { app.pickStation('dock'); app.open('tray'); tray.pick('tide'); address('tide'); } else app.pickStation(name);
+  }
+  /** Keep it in step with what is open, so it can be copied, reloaded or come back to. */
+  function address(name = station.id || (modes.mode === 'orbit' ? 'above' : modes.mode)) {
+    try { if (hash() !== name) history.replaceState(null, '', `#${name}`); } catch { /* a sandboxed frame keeps its own address */ }
+  }
+
+  /** True while the tray needs the height the map would take. */
+  const noRoom = () => layoutMode() !== 'phone' && !tray.node.hidden && innerHeight < 940;
 
   // ── Room for the centre panel, and the parts of the view that are covered ──
   function reflow() {
@@ -214,7 +260,8 @@ export async function openDesk(plan, again, keep) {
     document.body.dataset.size = size;
     const sheetOpen = size === 'phone' && ['opening', 'station', 'berth', 'tray', 'lens'].some((n) => !panels[n].node.hidden);
     document.body.classList.toggle('sheet-open', sheetOpen);
-    mapSlip.classList.toggle('waits', size !== 'phone' && !tray.node.hidden && innerHeight < 940); // the tray needs the height
+    mapSlip.classList.toggle('waits', noRoom());
+    bar.setTool('map', !mapSlip.hidden && !noRoom());
     let l0 = 0, r0 = 0;
     if (size !== 'phone') {
       const l = LEFT.some((n) => !panels[n].node.hidden) ? left.getBoundingClientRect().right : 0;
@@ -222,16 +269,22 @@ export async function openDesk(plan, again, keep) {
       l0 = l; r0 = tray.node.hidden ? 0 : r;
       const even = w - 2 * Math.max(l, r);
       const [a, b] = even >= 560 || (!l && !r) ? [Math.max(l, r), Math.max(l, r)] : [l, r];
-      centre.style.setProperty('--l', `${a}px`); centre.style.setProperty('--r', `${b}px`);
-    } else { centre.style.removeProperty('--l'); centre.style.removeProperty('--r'); }
+      root.style.setProperty('--l', `${a}px`); root.style.setProperty('--r', `${b}px`);
+    } else { root.style.removeProperty('--l'); root.style.removeProperty('--r'); }
+    mapSlip.style.setProperty('--under', `${helm.node.offsetParent ? helm.node.offsetTop + helm.node.offsetHeight : 0}px`); // at the helm on a phone the map hangs below the note
     const tall = (n) => (n.offsetParent ? n.offsetHeight : 0);
     const under = size === 'phone' ? Math.max(0, ...[opening, station, berth, tray, lens, tour].map((p) => tall(p.node)), tall(helm.result)) : ['helm', 'tour'].includes(modes.mode) || !lens.node.hidden ? centre.offsetHeight * 0.85 : 0;
     pad = { left: l0, right: r0, top: size === 'phone' ? 60 : 0, bottom: bar.node.offsetHeight + under };
     if (!intro) modes.setInsets(document.body.classList.contains('bare') ? {} : pad);
     const cover = [head, top.node, bar.node, opening.node, station.node, berth.node, tray.node, mapSlip, lens.node, tour.node, helm.node, helm.result, walk.node].filter((n) => n && n.offsetParent !== null);
-    markers.blocked = cover.map((n) => { const b = n.getBoundingClientRect(); return { x0: b.left, x1: b.right, y0: b.top, y1: b.bottom }; }).filter((b) => b.x1 > b.x0);
+    const boxes = cover.map((n) => { const b = n.getBoundingClientRect(); return { x0: b.left, x1: b.right, y0: b.top, y1: b.bottom }; }).filter((b) => b.x1 > b.x0);
+    markers.blocked = boxes;
+    const { lenses } = world.modules; // their labels stay clear of the panels too
+    if (lenses) lenses.keepOut.splice(0, Infinity, ...boxes.map((b) => [b.x0 / w, b.y0 / innerHeight, b.x1 / w, b.y1 / innerHeight]));
   }
-  root.addEventListener('sheet', () => app.reflow());
+  root.addEventListener('sheet', () => app.reflow(), { signal });
+  const watch = new ResizeObserver(() => app.reflow()); // the helm's hint grows and shrinks by a line
+  watch.observe(helm.node);
 
   // ── Modes ───────────────────────────────────────────────────────
   const notes = { tour, walk, helm };
@@ -242,6 +295,7 @@ export async function openDesk(plan, again, keep) {
     bar.setMode(mode);
     document.body.dataset.mode = mode;
     if (mode !== wasMode && started && mode !== 'helm' && mode !== 'tour') announce(`${MODES.find((m) => m.id === mode).way}.`);
+    if (mode !== wasMode && started) address();
     wasMode = mode;
     showHint();
     app.reflow();
@@ -258,11 +312,12 @@ export async function openDesk(plan, again, keep) {
   function onEvent(e) {
     if (!ready) return;
     if (e.type === 'mode') setMode(e.mode);
-    else if (e.type === 'near') walk.setNear(e.id || null);
-    else if (e.type === 'berth') { back = canvas; app.openBerth(e.id); }
+    else if (e.type === 'near') { walk.setNear(e.id || null); if (e.id && e.id !== station.id) announce(`${STATION[e.id].name}.${app.touch ? '' : ' Press Enter to read about it.'}`); }
+    else if (e.type === 'berth') app.openBerth(e.id);
     else if (e.type === 'helm') {
       if (e.state === 'berthed') helm.berthed(e);
       else if (e.state === 'entered') { helm.start(); setMode('helm'); announce(`At the wheel of a ${e.length} ft boat, out at sea. Your berth is ${e.berth}.`); }
+      else if (e.state === 'resumed') { helm.start(); announce(`Back at the wheel. Your berth is ${e.berth}.`); }
       else if (e.state === 'inside') announce('Inside the breakwater. The water goes calm. The limit is 5 knots.');
       else if (e.state === 'touch') announce('You touched. Ease off.');
     }
@@ -291,8 +346,9 @@ export async function openDesk(plan, again, keep) {
     if (k === 'Escape') {
       if (isBare) return bare(false);
       if (top.isOpen) { top.open(false); top.node.querySelector('.menu-btn').focus(); return; }
-      const name = ['opening', 'berth', 'station', 'lens', 'tray'].find((n) => !panels[n].node.hidden && !(n === 'opening' && !started));
-      if (name) app.close(name);
+      const open = (n) => !panels[n].node.hidden && !(n === 'opening' && !started);
+      const name = Object.keys(panels).find((n) => open(n) && panels[n].node.contains(document.activeElement)) || ['opening', 'berth', 'station', 'lens', 'tray'].find(open);
+      if (name === 'map') app.toggle('map'); else if (name) app.close(name);
       return;
     }
     const n = '1234'.indexOf(k);
@@ -312,16 +368,23 @@ export async function openDesk(plan, again, keep) {
     else return;
     e.preventDefault();
   }
-  addEventListener('keydown', onKey);
+  addEventListener('keydown', onKey, { signal });
 
   // ── State, size, picture ────────────────────────────────────────
-  const sync = (s) => { tray.sync(s); lens.sync(s); station.sync(s); bar.badge(s.lens); };
+  const sync = (s) => { tray.sync(s); lens.sync(s); station.sync(s); berth.sync(s); bar.badge(s.lens); };
   world.onChange(sync);
   sync(world.state);
-  const onResize = () => { world.resize(); markers.measure(); [station, berth, tray].forEach((p) => p.sheet.refresh()); app.reflow(); };
-  addEventListener('resize', onResize);
-  const onFull = () => top.setFull(!!document.fullscreenElement);
-  document.addEventListener('fullscreenchange', onFull);
+  let size = layoutMode();
+  addEventListener('resize', () => {
+    world.resize(); markers.measure(); [station, berth, tray].forEach((p) => p.sheet.refresh());
+    if (size !== layoutMode()) { // fewer panels may stand together now: keep the one opened last
+      size = layoutMode();
+      const newest = latest.filter((n) => !panels[n].node.hidden).pop();
+      if (newest) closeRivals(newest);
+    }
+    app.reflow();
+  }, { signal });
+  document.addEventListener('fullscreenchange', () => top.setFull(!!document.fullscreenElement), { signal });
 
   // The marina lightens its own picture when a device falls behind (world.rung).
   // If full is still slow after that, offer the light one.
@@ -368,7 +431,7 @@ export async function openDesk(plan, again, keep) {
       markers.update();
       const note = notes[modes.mode];
       if (note && !note.node.hidden) note.update(dt);
-      station.update(dt); tray.update(dt);
+      station.update(dt); berth.update(); tray.update(dt);
       mapClock += dt;
       if (!mapSlip.hidden && mapClock > 0.05) { mapClock = 0; map.update(modes.pose(), world.state); }
     }
@@ -377,39 +440,50 @@ export async function openDesk(plan, again, keep) {
   }
 
   let gone = false;
-  async function rebuild() {
+  function rebuild() {
     gone = true;
-    const was = { state: { ...world.state, launch: 0 }, mode: modes.mode, station: station.id };
+    clearTimeout(lostTimer); lost?.remove();
+    const at = { walk: () => modes.walk.last, helm: () => modes.helm.saved, tour: () => ({ stop: modes.tour.index }) }[modes.mode]?.();
+    const was = { state: { ...world.state, launch: 0 }, mode: modes.mode, station: station.id, at };
     document.body.classList.remove('ready');
-    removeEventListener('keydown', onKey); removeEventListener('keydown', sawTab, true); removeEventListener('resize', onResize); document.removeEventListener('fullscreenchange', onFull); removeEventListener('hashchange', onHash);
-    try { sound?.off(); } catch { /* it goes with the page */ }
+    life.abort(); watch.disconnect(); map.dispose?.();
+    try { sound?.dispose(); } catch { /* it goes with the page */ }
     modes.dispose(); touch?.dispose?.(); world.dispose();
     [tags, ui, bar.node, top.node, canvas].forEach((n) => n.remove());
     $('#touch').replaceChildren();
     again(was);
   }
 
+  // The browser may drop the 3D picture and hand it back. If it does not, build it afresh.
+  let lost = null, lostTimer = 0;
+  canvas.addEventListener('webglcontextlost', () => {
+    if (gone || lost) return;
+    lost = el('<p class="lost">The 3D picture stopped. We are bringing it back.</p>');
+    root.append(lost);
+    announce(lost.textContent);
+    lostTimer = setTimeout(rebuild, 3000);
+  }, { signal });
+  canvas.addEventListener('webglcontextrestored', () => { clearTimeout(lostTimer); lost?.remove(); lost = null; announce('The picture is back.'); }, { signal });
+
   // ── Opening move: the drawing turns into the place ──────────────
   setMode(modes.mode || 'orbit');
   app.reflow();
   await plan.full();
   if (gone) return;
-  // simulation.html#helm or #pierA opens straight there, so other pages can point at a place
-  const modeIn = (name) => (MODES.some((m) => m.id === name) ? name : name === 'above' ? 'orbit' : null);
-  const wanted = keep ? keep.station || keep.mode : decodeURIComponent(location.hash.slice(1));
-  const direct = modeIn(wanted);
-  function onHash() { const h = decodeURIComponent(location.hash.slice(1)); if (modeIn(h)) app.go(modeIn(h)); else if (STATION[h]) app.pickStation(h); }
-  addEventListener('hashchange', onHash);
+  const wanted = keep ? keep.station || keep.mode : hash();
+  addEventListener('hashchange', () => { if (known(hash())) visit(hash()); }, { signal });
   modes.flyTo('whole', { instant: true });
   const welcome = () => {
     document.body.classList.add('ready');
     started = true;
     if (layoutMode() === 'wide' && store.get('map', 'on') === 'on') app.open('map');
-    if (direct) app.go(direct);
-    else if (STATION[wanted]) app.pickStation(wanted);
-    else { started = false; opening.show(false); started = true; app.reflow(); announce('The marina is open. Pick a way in.'); }
+    if (keep?.at) { app.go(keep.mode, { ...keep.at, instant: true }); if (keep.station) app.openStation(keep.station); }
+    else if (known(wanted)) visit(wanted);
+    else if (modes.mode !== 'orbit') { address(); app.reflow(); } // a key during the opening move has already chosen
+    else { opening.show(false); opened('opening'); announce('The marina is open. Pick a way in.'); }
+    if (keep) announce('The picture is back.');
   };
-  if (reducedMotion() || direct || STATION[wanted]) {
+  if (reducedMotion() || known(wanted)) {
     world.start(frame);
     plan.node.classList.add('leave', 'quick');
     setTimeout(() => plan.remove(), 500);
@@ -439,13 +513,17 @@ export async function openDesk(plan, again, keep) {
     };
     // A visitor in a hurry can cut it short
     const skip = () => { if (intro) t = HOLD + MOVE; };
-    addEventListener('pointerdown', skip, { once: true }); addEventListener('keydown', skip, { once: true });
+    ['pointerdown', 'keydown'].forEach((n) => addEventListener(n, skip, { once: true, signal }));
     world.start(frame);
     requestAnimationFrame(() => requestAnimationFrame(() => { plan.node.classList.add('leave'); setTimeout(() => plan.remove(), 1500); }));
   }
   if (store.get('sound') === 'on') {
     top.setSound(true);
-    addEventListener('pointerdown', () => app.setSound(true), { once: true });
+    // Browsers allow sound once a press has ended, and may refuse the first: ask until it plays
+    const presses = ['pointerup', 'keydown'];
+    const play = () => { if (store.get('sound') === 'on' && !sound?.playing) app.setSound(true); else presses.forEach((n) => removeEventListener(n, play)); };
+    presses.forEach((n) => addEventListener(n, play, { signal }));
+    if (keep) play();
   }
   globalThis.__sim = { app, world, modes, panels, frame, onEvent }; // for the tests and the console
 }

@@ -28,7 +28,7 @@ export function createOpening(host, app) {
       node.querySelectorAll('[data-go]').forEach((b, i) => {
         const m = MODES[i];
         b.querySelector('b').innerHTML = `${m.way}${help && !app.touch ? key(i + 1) : ''}`;
-        b.querySelector('small').innerHTML = !help ? m.line : app.touch ? HINTS.touch[m.id] : hintHTML(HINTS.keys[m.id]);
+        b.querySelector('small').innerHTML = !help ? m.line : app.touch ? HINTS.touch[m.id] : hintHTML([...HINTS.keys[m.id], ...(HINTS.more[m.id] || [])]);
       });
       if (help) keys.innerHTML = app.touch
         ? '<p>Lenses colour the marina by what we found. Try it changes the tide, the sky, the build and the money.</p>'

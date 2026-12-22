@@ -10,13 +10,14 @@ import { chartTable, sources } from './chart.js';
 
 // The number in what someone typed. No digits means no number, so the old value stays.
 const num = (s) => (/\d/.test(s) ? Number(s.replace(/[^\d.]/g, '')) : NaN);
-const usd = { show: (v) => money(v), read: (s) => num(s) * (/m\s*$/i.test(s) ? 1e6 : /k\s*$/i.test(s) ? 1e3 : 1) };
-const share = (d = 0) => ({ show: (v) => `${Number((v * 100).toFixed(d + 1))}%`, read: (s) => num(s) / 100 });
+const usd = { show: (v) => money(v), read: (s) => num(s) * (/[\d.]\s*m(il(lion)?s?|l?n)?\b/i.test(s) ? 1e6 : /[\d.]\s*(k|thousand)\b/i.test(s) ? 1e3 : 1) };
+// 0.85 typed without a % sign means 85%, where `fraction` says so
+const share = (d = 0, fraction = (n) => n < 1) => ({ show: (v) => `${Number((v * 100).toFixed(d + 1))}%`, read: (s) => num(s) / (fraction(num(s)) && !s.includes('%') ? 1 : 100) });
 const count = (unit = '') => ({ show: (v) => Math.round(v).toLocaleString('en-US') + unit, read: (s) => Math.round(num(s)) });
 const LOAN_RANGES = { loanShare: { min: 0, max: 0.8 }, rate: { min: 0.02, max: 0.14 }, years: { min: 8, max: 30 }, reserveShare: { min: 0, max: 0.15 } };
 const FIELDS = {
-  spaces: count(), filled: share(), rent: usd, other: usd, costShare: share(), build: usd,
-  loanShare: share(), rate: share(1), years: count(' years'), reserveShare: share(),
+  spaces: count(), filled: share(0, (n) => n <= 1), rent: usd, other: usd, costShare: share(), build: usd,
+  loanShare: share(), rate: share(1), years: count(' years'), reserveShare: share(0, (n) => n <= .15),
 };
 const LOW = Math.round(estimate().total.low / 1e5) * 1e5; // open coast, low case, rounded as it is shown
 
@@ -113,8 +114,8 @@ export function mountCalculator(root, pressure, saved = {}, onChange = () => {})
         rows: rows.map((r) => {
           const [a, b] = [Math.min(r[key].lo, r[key].hi), Math.max(r[key].lo, r[key].hi)];
           const R = CALC_RANGES[r.key];
-          const what = key === 'even' ? '10% down or up' : `${show(r.key, R.min)} to ${show(r.key, R.max)}`;
-          return { name: esc(r.name), sub: key === 'even' ? '' : what, mark: { lo: a, hi: b, tip: `${r.name}, ${what}|Return runs from ${pct(a)} to ${pct(b)}` }, cells: [`${pct(a)} to ${pct(b)}`] };
+          const what = key === 'range' ? `${show(r.key, R.min)} to ${show(r.key, R.max)}` : r.capped ? '10% down, or up to full' : '10% down or up';
+          return { name: esc(r.name), sub: key === 'range' || r.capped ? what : '', mark: { lo: a, hi: b, tip: `${r.name}, ${what}|Return runs from ${pct(a)} to ${pct(b)}` }, cells: [`${pct(a)} to ${pct(b)}`] };
         }),
       });
     };
@@ -144,11 +145,12 @@ export function mountCalculator(root, pressure, saved = {}, onChange = () => {})
     }
     $('#l-cash', pressure).classList.toggle('short', short);
     put('l-cash-key', short ? 'Short' : 'Left over');
+    document.getElementById('l-cash-key').previousElementSibling.classList.toggle('short', short);
     put('out-debt', money(l.debt)); put('out-equity', money(l.equity)); put('out-service', money(l.service)); put('out-reserve', money(l.reserve));
     put('out-cash', short ? `${money(l.cash)}, short` : money(l.cash));
     put('out-cover', Number.isFinite(l.cover) ? `${l.cover.toFixed(2)} times` : 'No loan');
     put('out-breakeven', l.breakEvenFilled > 1 ? `${pct(l.breakEvenFilled, 0)}, more than full` : l.breakEvenFilled <= 0 ? 'Covered by other income' : `${pct(l.breakEvenFilled, 0)} filled`);
-    put('out-onequity', l.equity > 0 ? pct(l.cashOnEquity) : 'None put in');
+    put('out-onequity', l.equity > 0 ? pct(l.cashOnEquity).replace('-', '−') : 'None put in');
     put('loan-say', short
       ? `At ${pct(c.filled, 0)} filled this loan cannot be paid from the marina.`
       : `At ${pct(c.filled, 0)} filled the marina pays the loan and the reserve, with ${money(l.cash)} a year left over.`);
@@ -172,9 +174,9 @@ function drawEvidence(el) {
   const R = (o) => calculate(o).returnOnBuild;
   const base = calculate();
   const lease = (g) => (base.net - g * base.boatRent) / base.build;
-  const calm = v.cases[2];
+  const [calm, open] = [v.by.calm.low, v.by.open.mid];
   const rows = [
-    ['Build cost', `${moneyShort(calm.low.build)} on calm water with a tenant paying for buildings, to ${moneyShort(v.cases[0].mid.build)} in the open-coast middle case`, calm.low.returnOnBuild, v.cases[0].mid.returnOnBuild, 'Our estimate, from published US unit prices.', ['elmwood-whole-marina-replacement-2023', 'clearwater-beach-marina-total-2024']],
+    ['Build cost', `${moneyShort(calm.build)} on calm water in the low case, to ${moneyShort(open.build)} on an open coast in the middle case`, calm.returnOnBuild, open.returnOnBuild, 'Our estimate, from published US unit prices.', ['elmwood-whole-marina-replacement-2023', 'clearwater-beach-marina-total-2024']],
     ['Running costs', '37% of income across 138 marinas under one owner, 43 to 45% at the closest match to our model, 54 to 63% at one public port', R({ costShare: 0.37 }), R({ costShare: 0.63 }), 'The 37% leaves out head-office costs. The pitch uses 38%.', ['opex-safe-harbor-2024', 'running-costs-port-denarau-2025', 'opex-port-of-edmonds-2024']],
     ['Monthly rent', 'Our mix at Miami-Dade rates, about $1,000 at the top, down to the Bay Area average, about $500', R({ rent: 1000 }), R({ rent: 500 }), 'Rents by the foot applied to our own mix of sizes. The pitch uses $850.', ['rent-miami-dade-2025', 'rent-puget-sound-2026', 'rent-bay-area-2023']],
     ['Rent for the water or land', '20 to 25% of berth rent paid to the owner, as four Southern California leases charge', lease(0.2), lease(0.25), 'The calculator leaves this out.', ['ground-rent-on-slips-california-2026']],

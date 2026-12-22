@@ -6,13 +6,13 @@ export const DOWNLOADS = [
     "file": "berth-concept.md",
     "title": "Concept and specification",
     "kind": "Markdown",
-    "bytes": 8035
+    "bytes": 8158
   },
   {
     "file": "berth-investor-pitch.md",
     "title": "Proposal",
     "kind": "Markdown",
-    "bytes": 7155
+    "bytes": 7161
   },
   {
     "file": "berth-operations.md",

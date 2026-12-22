@@ -3,7 +3,7 @@
 
 import { createWorld, pickQuality } from '../scene/world.js';
 import { WIDE, TALL, STATE, LENSES, MEASURE } from './path.js';
-import { measureGap } from './gap.js';
+import { cornerCircle } from './gap.js';
 import { bareWater } from './bare.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -57,13 +57,15 @@ export async function startFlight({ root, stage, canvas, onReady = () => {}, onG
   const quality = pickQuality();
   const world = await createWorld({ canvas, quality, width: stage.clientWidth, height: stage.clientHeight, state: { build: [1, 1, 0], phase: 2 } });
   const { camera, THREE } = world;
-  const gap = measureGap(world);
+  const corner = cornerCircle(world), { keepOut } = world.modules.lenses;
   const sheltered = bareWater(world);
 
-  // From this high the lane labels run into each other at full size.
-  world.scene.traverse((o) => { if (o.isSprite && o.userData.h) o.userData.h *= 0.84; });
+  // From this high the labels run into each other at full size. A phone looks from higher still.
+  const notes = [];
+  world.scene.traverse((o) => { if (o.isSprite && o.userData.h) notes.push([o.userData, o.userData.h]); });
 
-  let page, cam, st, lenses, measured, tall = false;
+  const copies = root.querySelectorAll('.copy'), bar = document.getElementById('head');
+  let page, cam, st, lenses, measured, barH = 0, tall = false;
   let w = 0, h = 0;
   // Sharpness: start careful, sharpen if the machine is quick, soften if it is not.
   const native = Math.min(devicePixelRatio || 1, quality === 'high' ? 2 : 1.5);
@@ -79,6 +81,8 @@ export async function startFlight({ root, stage, canvas, onReady = () => {}, onG
     w = stage.clientWidth; h = stage.clientHeight;
     if (!w || !h) return;
     tall = w / h < TALL_BELOW;
+    barH = bar?.offsetHeight || 0;
+    for (const [u, size] of notes) u.h = size * (tall ? 1.1 : 0.84);
     page = readPage(root);
     cam = track(tall ? TALL : WIDE, flatCam, page.at);
     st = track(STATE, flatState, page.at);
@@ -117,7 +121,13 @@ export async function startFlight({ root, stage, canvas, onReady = () => {}, onG
     const on = lenses.find((l) => pos >= l.a && pos <= l.b)?.lens || null;
     if (on !== sent.lens) patch.lens = sent.lens = on;
     if (Object.keys(patch).length) world.set(patch);
-    gap.show(pos >= measured[0] && pos <= measured[1]);
+    corner.show(pos >= measured[0] && pos <= measured[1]);
+    // The words and the shade round them, and the bar across the top
+    keepOut.length = 0;
+    if (on) {
+      keepOut.push([0, 0, 1, barH / h]);
+      for (const el of copies) { const b = el.getBoundingClientRect(); if (b.bottom > 0 && b.top < h) keepOut.push([(b.left - 90) / w, (b.top - (tall ? 70 : 100)) / h, (b.right + 90) / w, (b.bottom + 90) / h]); }
+    }
   }
 
   // Frame timing, watched in batches so one hiccup does not change anything.
@@ -128,7 +138,7 @@ export async function startFlight({ root, stage, canvas, onReady = () => {}, onG
     if (watch.n < 40 && watch.sum < 2.4) return;
     const ms = (watch.sum / watch.n) * 1000;
     watch.n = watch.sum = 0;
-    if (ms > 27 && step > 0) { step = ms > 60 ? Math.max(0, step - 2) : step - 1; watch.quick = -99; size(); }
+    if (ms > world.slowAt && step > 0) { step = ms > 60 ? Math.max(0, step - 2) : step - 1; watch.quick = -99; size(); }
     else if (ms > 95) { if (++watch.slow >= 3) giveUp('slow'); } // under ten frames a second at the softest setting
     else { watch.slow = 0; if (ms < 14 && step < steps.length - 1 && ++watch.quick >= 3) { watch.quick = 0; step++; size(); } }
   }
@@ -143,7 +153,6 @@ export async function startFlight({ root, stage, canvas, onReady = () => {}, onG
     if (Math.abs(to - pos) < 0.3) pos = to;
     for (const i of [0, 1]) sway[i] += (point[i] - sway[i]) * (1 - Math.exp(-dt * 2));
     place(t);
-    gap.update(dt);
     pace(dt);
   }
 
@@ -164,7 +173,7 @@ export async function startFlight({ root, stage, canvas, onReady = () => {}, onG
   const api = {
     world, pageMap: () => page, hold: false,
     /** Draw one exact frame for a scroll position, no easing. For stills and tests. */
-    snap(y = scrollY, steps = 16) { pos = y; place(world.time); world.settle(); for (let i = 0; i < steps; i++) { gap.update(0.1); world.step(0.1); } world.render(); },
+    snap(y = scrollY, steps = 16) { pos = y; place(world.time); world.settle(); for (let i = 0; i < steps; i++) world.step(0.1); world.render(); },
     get sharpness() { return steps[step]; },
     stop: () => giveUp('stopped'),
   };

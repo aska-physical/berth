@@ -2,6 +2,7 @@
 // North is the shore, at the top. Tap anywhere to go there.
 
 import { STATIONS } from '../model/stations.js';
+import { opensIn } from './orbit.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const VIEW = { x0: -128, z0: -432, x1: 1012, z1: 938 };
@@ -15,7 +16,7 @@ export function createMap(el, { layout, onGo = () => {} }) {
   const marks = STATIONS.filter((s) => s.marker !== false).map((s) => {
     // Fixed spots that keep the marks apart and off the lettering
     const at = { dock: [layout.piers[1].x, 26], guest: [layout.piers[1].x, 158], entrance: [B.entrance.mid.x, B.entrance.mid.z] }[s.id] || [s.anchor.x, s.anchor.z];
-    return { id: s.id, name: s.name, x: at[0], z: at[1], land: at[1] < 0, phase: s.id === 'pierD' || s.id === 'stack' ? 2 : 1 };
+    return { id: s.id, name: s.name, x: at[0], z: at[1], land: at[1] < 0, phase: opensIn(layout, s.id) };
   });
 
   el.innerHTML = `<svg class="simmap" viewBox="${VIEW.x0} ${VIEW.z0} ${w} ${h}" role="group" aria-label="Chart of the marina. Land is at the top. Choose a place to go there.">
@@ -23,8 +24,8 @@ export function createMap(el, { layout, onGo = () => {} }) {
     <rect class="m-sea" x="${VIEW.x0}" y="${VIEW.z0}" width="${w}" height="${h}"/>
     <path class="m-basin" d="${line(layout.basin)}Z"/>
     <path class="m-land" d="M${VIEW.x0} ${VIEW.z0}H${VIEW.x1}V-62C${VIEW.x1 - 40} -40 ${layout.bounds.x1 + 60} -8 ${layout.bounds.x1} 0H${n1(layout.bounds.x0)}C-104 -4 -118 -12 ${VIEW.x0} -22Z"/>
-    ${ph(1, `${box(L.parking, 'm-park', 6)}${box(L.clubhouse, 'm-house')}${box(L.shop, 'm-house')}${box(L.yard, 'm-yard', 4)}`)}
-    ${ph(2, `${box(L.lawn, 'm-lawn', 8)}${box(L.stack, 'm-house')}`)}
+    ${ph(1, `${box(L.parking, 'm-park', 6)}${box(L.clubhouse, 'm-house')}${box(L.shop, 'm-house')}`)}
+    ${ph(2, `${box(L.lawn, 'm-lawn', 8)}${box(L.stack, 'm-house')}${box(L.yard, 'm-yard', 4)}`)}
     ${ph(3, L.cabins.map((c) => box(c, 'm-house')).join(''))}
     <path class="m-rock" d="${line(B.main)}"/><path class="m-rock" d="${line(B.spur)}"/>
     <circle class="m-red" cx="${n1(B.entrance.a.x)}" cy="${n1(B.entrance.a.z)}" r="15"/><circle class="m-green" cx="${n1(B.entrance.b.x)}" cy="${n1(B.entrance.b.z)}" r="15"/>

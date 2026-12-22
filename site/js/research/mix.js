@@ -30,8 +30,7 @@ export function mountMix(el) {
         <p class="soft small">The tinted block is all the water one berth uses: the berth, half the finger, its share of the walk and half the lane. Below it, each mark is one berth. <span data-el="ratio"></span></p>
       </figure>
       <div class="rd-earn">
-        <h3 data-el="flip-h"></h3>
-        <p data-el="flip-p"></p>
+        <h3>Every berth has to earn its place. The order depends on what is scarce.</h3>
         <div class="rd-slide"><label for="${id}-r">Average rent a month <em>(test figure)</em></label><output class="num" data-el="rent"></output>
           <input type="range" id="${id}-r" min="${CALC_RANGES.rent.min}" max="${CALC_RANGES.rent.max}" step="${CALC_RANGES.rent.step}" value="${st.rent}"></div>
         <div class="rd-flip" data-el="flip"><div class="rd-tip" data-el="tip" hidden></div></div>
@@ -63,7 +62,7 @@ export function mountMix(el) {
     </div>
     <p class="concept rd-concept">Concept only. The mix, the rent and the lane rule are test figures, to be replaced with local ones.</p>`;
   const part = (n) => el.querySelector(`[data-el="${n}"]`);
-  const line = part('line'), flip = part('flip'), tip = part('tip');
+  const line = part('line'), flip = part('flip'), tip = part('tip'), rent = el.querySelector(`#${id}-r`);
 
   const shift = () => shiftMix(st.from, st.to, MOVE, { rent: st.rent });
   const counts = () => Object.fromEntries((st.moved ? shift().bands : BANDS).map((b) => [b.id, b.count]));
@@ -167,11 +166,9 @@ export function mountMix(el) {
   }
 
   function words() {
-    const Y = berthYield({ rent: st.rent }), a = Y[0], z = Y[4];
-    const more = (p, q) => `${Math.round((p / q - 1) * 100)}%`;
+    const Y = berthYield({ rent: st.rent }), a = Y[0];
     part('rent').textContent = money(st.rent);
-    part('flip-h').textContent = 'Every berth has to earn its place. The order depends on what is scarce.';
-    part('flip-p').innerHTML = `The smallest berth earns ${more(a.perSqFtYear, z.perSqFtYear)} more than the largest for each square foot of water. The largest earns ${more(z.perPierFoot, a.perPierFoot)} more for each foot of pier. Short of water, favour small boats. Short of dock, large ones.`;
+    rent.setAttribute('aria-valuetext', `${money(st.rent)} a month`);
     part('assume').innerHTML = `Assumes rent is charged by boat length, at a ${money(st.rent)} average. That is ${money(a.perFoot, 2)} a foot a month.<span class="eng"> Water per berth = (width + half a finger) × (length + half the 8 ft walk + half a ${FACTOR}&nbsp;× lane). Pier frontage = width + half a finger.</span>`;
     const same = st.from === st.to, r = shift(), btn = el.querySelector('[data-move]');
     btn.textContent = st.moved ? 'Put them back' : 'Move ten';
@@ -230,8 +227,8 @@ export function mountMix(el) {
       : `<strong>Two berths, ${F.w} ft each.</strong> ${HEADLINE.flexFingers} of the fingers on Pier A unbolt. Take one out and see what you get.`;
   }
 
-  el.querySelector(`#${id}-r`).addEventListener('input', (e) => { st.rent = +e.target.value; e.target.setAttribute('aria-valuetext', `${money(st.rent)} a month`); words(); drawFlip(); });
-  trackFill(el.querySelector(`#${id}-r`));
+  rent.addEventListener('input', () => { st.rent = +rent.value; words(); drawFlip(); });
+  trackFill(rent);
   el.addEventListener('change', (e) => { const k = e.target.dataset?.sel; if (!k) return; st[k] = e.target.value; if (st.from === st.to) st.moved = false; words(); drawMarks(); });
   el.addEventListener('click', (e) => {
     if (e.target.closest('[data-move]')) { st.moved = !st.moved; words(); drawMarks(); }

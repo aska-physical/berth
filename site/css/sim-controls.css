@@ -67,5 +67,5 @@
 .bare .tc { opacity: .8; }
 @media (prefers-reduced-motion: reduce) { .m-target { animation: none; } }
 /* Tablets held upright: the helm's dials sit along the bottom, so the wheel and lever ride above them */
-@media (min-width: 640px) and (max-width: 950px) and (min-height: 700px) { .tc-wheel, .tc-lever { bottom: 214px; } }
+@media (min-width: 640px) and (max-width: 950px) and (min-height: 700px) { .tc-wheel, .tc-lever { bottom: 270px; } }
 @media (min-width: 640px) and (max-height: 460px) { .tc-wheel { width: 104px; height: 104px; left: max(10px, env(safe-area-inset-left)); } .tc-lever { right: max(10px, env(safe-area-inset-right)); } }

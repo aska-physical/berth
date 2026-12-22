@@ -6,9 +6,6 @@ export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-/** The mark: a pier with its fingers, one berth filled. */
-export const MARK = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M3 1h6v30H3zM9 1h20v4H9zM9 14h20v4H9zM9 27h20v4H9z"/><path fill="var(--magenta)" d="M12 7.5h11.5l4.5 2-4.5 2H12z"/></svg>';
-
 /** International Code of Signals flags for the four piers. */
 export function flag(letter, title = `Pier ${letter} flag`) {
   const art = {

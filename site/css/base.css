@@ -94,7 +94,7 @@ small, .small { font-size: .875rem; line-height: 1.5; }
 .switch button[aria-pressed="true"] { background: var(--buff); color: var(--ink); }
 .land .switch button[aria-pressed="true"] { background: var(--ink); color: var(--buff); }
 .switch button:focus-visible { outline-offset: -4px; }
-[data-view="plain"] .eng, [data-view="engineering"] .plain-only { display: none !important; }
+[data-view="plain"] .eng { display: none !important; }
 
 /* Concept label: appears wherever numbers do */
 .concept { display: inline-flex; gap: .6em; align-items: baseline; font-size: .9375rem; line-height: 1.4; color: var(--text); }
@@ -136,4 +136,21 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* High contrast modes throw away page colours. What is chosen takes the system's own
+   highlight, and marks that say something by their size or colour keep theirs. */
+@media (forced-colors: active) {
+  [aria-pressed="true"], [aria-selected="true"], .tools [aria-expanded="true"], .menu-btn[aria-expanded="true"], .builds label:has(:checked), .mk.on .mk-tag { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; }
+  .chip[aria-pressed="true"] .num { color: inherit !important; }
+  .site-nav a:not([aria-current]), .tabs button { border-color: Canvas !important; }
+  .bars i, .tally li::after, .s1, .s2, .s3, .s4, .fill, .mark, .water, .track .all, .track .season, .steady, .arrive li::before, .arrive li::after, .ladder::before, .ladder::after, .ladder li::before, .state::before,
+  .key i, .rd-key i, .sw, .ramp i, .chip i, .ev-stance i, .proof i, .rd-wt td.ruler i, .rd-wt th.ruler span::before, .builds i, .note-bar, .tools .live::after, .tc-stick i, .tc-lever, .secnav::before, .secnav::after { forced-color-adjust: none; }
+  /* The simulation's drawings keep their dark window */
+  .traces, .tide-fig, .sun-path, .flex-fig, .cost-fig, .lane, .phone, .scale { forced-color-adjust: none; }
+  .scale { background: var(--sea-deep); }
+  input[type="range"] { forced-color-adjust: none; --track-on: Highlight !important; --rule: GrayText !important; }
+  .bars .is-test i, .jobs .track i { forced-color-adjust: auto; }
+  .mark, .ladder, .state, .steady { --text: CanvasText; --surface: Canvas; }
+  .rd-flipc text { fill: CanvasText !important; } /* the one chart drawn straight on the page */
 }

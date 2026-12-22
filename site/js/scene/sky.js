@@ -316,6 +316,16 @@ export function makeCoast(layout, land) {
   };
 }
 
+/** The shoreline before the quay: the same two ends, with a slow uneven bulge between them. */
+export function makeBareCoast(layout, coast) {
+  const { x0, x1 } = layout.bounds;
+  return (x) => {
+    if (x <= x0 || x >= x1) return coast(x);
+    const u = (x - x0) / (x1 - x0);
+    return Math.sin(Math.PI * u) ** 2 * (36 + 12 * Math.sin(u * 8.4 + 1.2) + 6 * Math.sin(u * 21));
+  };
+}
+
 function buildFarLand(ctx, noise, uniforms, land, coast) {
   const { layout, high } = ctx;
   const img = noise.image.data, S = noise.image.width;
@@ -386,20 +396,34 @@ function buildFarLand(ctx, noise, uniforms, land, coast) {
   return group;
 }
 
-/** The same ground before anyone built on it: the beach runs straight through.
- *  Shown only while Phase 1 is still rising, when the real ground is under the sea. */
-function buildBefore(land, layout) {
+/**
+ * The same shore before the quay. Its sand sinks away in front of the quay wall
+ * as Phase 1 rises: call userData.sink(how much of Phase 1 stands).
+ */
+function buildBefore(land, layout, bare) {
   const { x0, x1 } = layout.bounds, g = land.mesh.geometry.clone(), P = g.attributes.position;
-  const sand = new THREE.Color(COLOR.sand), wet = new THREE.Color('#a98f66'), c = new THREE.Color();
+  const sand = new THREE.Color(COLOR.sand), wet = new THREE.Color('#a98f66'), c = new THREE.Color(), front = [];
   for (let i = 0; i < P.count; i++) {
     const x = P.getX(i), d = -P.getZ(i);
-    if (x < x0 - 1 || x > x1 + 1 || d > 130) continue;
+    if (x < x0 - 1 || x > x1 + 1 || d > 300) continue;
+    P.setZ(i, -d + bare(x) * (1 - smooth(0, 300, d))); // the rows of the grid follow the waterline
+    if (d > 130) continue;
     P.setY(i, d <= 0 ? Math.max(-14, d * 0.13) : Math.min(P.getY(i), 3.9 * smooth(-6, 74, d)));
+    front.push([i, P.getY(i), 16 * (1 - smooth(40, 125, d))]);
     if (g.attributes.color) { c.fromBufferAttribute(g.attributes.color, i).lerp(sand, 1 - smooth(36, 90, d)).lerp(wet, 1 - smooth(-2, 12, d)); g.attributes.color.setXYZ(i, c.r, c.g, c.b); }
   }
   g.computeVertexNormals();
-  const m = new THREE.Mesh(g, land.mesh.material);
+  // The terrain is pushed back in depth to sit under the paving. Out here there is
+  // no paving, and from far off that push would let the sea climb the beach.
+  const from = land.mesh.material, m = new THREE.Mesh(g, Object.assign(from.clone(), { polygonOffset: false, onBeforeCompile: from.onBeforeCompile, customProgramCacheKey: from.customProgramCacheKey }));
   m.name = 'coast-before'; m.position.y = -0.7; m.receiveShadow = true; m.visible = false; m.frustumCulled = false;
+  let at = 0;
+  m.userData.sink = (k) => {
+    if (k === at) return;
+    at = k;
+    for (const [i, y, deep] of front) P.setY(i, y - deep * smooth(0.1, 0.5, k));
+    P.needsUpdate = true;
+  };
   return m;
 }
 
@@ -514,7 +538,7 @@ export async function create(ctx) {
 
   /* what everyone else reads */
   const env = Object.assign(ctx.env, {
-    uniforms: u, noise: u.uNoise.value, coast: null, // coast: shoreline z for any x, ready from the first update
+    uniforms: u, noise: u.uNoise.value, coast: null, bareCoast: null, // shoreline z for any x, with the quay and before it, ready from the first update
     sunDir: new THREE.Vector3(), lightDir: new THREE.Vector3(), shadowReady: () => !!sun.shadow.map, sunColor: new THREE.Color(), lightColor: new THREE.Color(), ambient: new THREE.Color(),
     skyZenith: u.uZen.value, skyHorizon: u.uHor.value, skyHorizonSun: u.uSunHor.value, fogColor: new THREE.Color(), sunUp: 1,
   });
@@ -582,6 +606,8 @@ export async function create(ctx) {
   }
   solve();
   refreshEnv();
+  // A browser that drops the 3D context and hands it back returns these two empty.
+  renderer.domElement.addEventListener('webglcontextrestored', () => { refreshEnv(); renderer.shadowMap.needsUpdate = true; });
 
   // Fog for everyone else's materials has one colour; aim it at what the camera faces.
   // three mixes fog in after tone mapping, so without the composer (low quality)
@@ -603,7 +629,8 @@ export async function create(ctx) {
     const far = buildFarLand(ctx, u.uNoise.value, u, land, env.coast);
     farLights = far.getObjectByName('far-lights');
     scene.add(far);
-    if (land) { before = buildBefore(land, layout); scene.add(before); }
+    env.bareCoast = makeBareCoast(layout, env.coast);
+    if (land) { before = buildBefore(land, layout, env.bareCoast); scene.add(before); }
   }
 
   let nightClock = 0;
@@ -611,7 +638,7 @@ export async function create(ctx) {
     dome, sun, hemi, uniforms: u,
     update(dt, t) {
       if (!env.coast) joinCoast();
-      if (before) before.visible = live.k[0] < 0.999;
+      if (before && (before.visible = live.k[0] < 0.999)) before.userData.sink(live.k[0]);
       farLights.visible = live.night > 0.02;
       u.uSkyTime.value = t;
       solve();

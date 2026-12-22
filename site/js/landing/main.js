@@ -25,7 +25,13 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 const saving = navigator.connection?.saveData === true;
 const stills = createStills({ root, stage, instant: still.matches });
 
-const webgl = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
+const webgl = () => {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    gl?.getExtension('WEBGL_lose_context')?.loseContext(); // this one was only to ask
+    return !!gl;
+  } catch { return false; }
+};
 const live = !still.matches && !saving && webgl();
 if (!live) doc.classList.add('stills');
 
@@ -34,7 +40,11 @@ async function takeOff() {
   canvas.className = 'sea';
   canvas.setAttribute('aria-hidden', 'true');
   stage.append(canvas);
-  const back = () => { canvas.classList.remove('on'); doc.classList.remove('flying'); stills.resume(); setTimeout(() => canvas.remove(), 1300); };
+  const back = () => {
+    canvas.classList.remove('on'); doc.classList.remove('flying'); stills.resume();
+    // Once the picture has faded in, hand the graphics memory back too
+    setTimeout(() => { canvas.remove(); globalThis.berthFlight?.world.dispose(); globalThis.berthFlight = null; }, 1300);
+  };
   try {
     const { startFlight } = await import('./flight.js');
     globalThis.berthFlight = await startFlight({
@@ -45,7 +55,7 @@ async function takeOff() {
       },
       onGiveUp(why) { console.info(`Berth: showing pictures instead of the live marina (${why}).`); back(); },
     });
-    still.addEventListener?.('change', () => still.matches && globalThis.berthFlight.stop());
+    still.addEventListener?.('change', () => still.matches && globalThis.berthFlight?.stop());
   } catch (e) {
     console.info('Berth: the live marina could not start, showing pictures.', e);
     back();

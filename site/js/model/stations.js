@@ -41,7 +41,7 @@ export const STATIONS = [
   {
     id: 'dock', name: 'How the dock works', short: 'The dock', water: true, proof: 'assumed', zone: false,
     anchor: { x: pier.B.x, y: 15, z: 46 },
-    view: { pos: [pier.B.x + 66, 20, 34], target: [pier.B.x - 4, -1, 66] },
+    view: { pos: [pier.B.x + 24, 17, 40], target: [pier.B.x + 1, 1, 84] },
     plain: 'The dock floats. When the tide rises, the dock and the boats rise together, so stepping aboard always feels the same. The gangway hinges at the quay and changes angle. Piles hold it in place sideways and carry no weight. The life rings, ladders and fire points along the piers are our proposal. The concept has them at the gates only.',
     eng: ['Power, water and data run in a covered trench along the walk, with a metered pedestal at each berth.', 'Fire points only at the gates are not enough. They should run every 75 ft along each pier.'],
     facts: [['Main walk', '8 ft wide'], ['Fingers', '4–5 ft wide'], ['Deck', '18–24 in above water']],

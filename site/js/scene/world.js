@@ -38,9 +38,16 @@ export const nightOf = (hour) => {
   return hour > 12 ? s(17.9, 20.2, hour) : 1 - s(4.6, 6.6, hour);
 };
 
-export function hasWebGL() {
-  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2')); } catch { return false; }
-}
+/** Milliseconds between two frames when there is nothing to draw: the screen's own pace. */
+const screenBeat = () => new Promise((ok) => {
+  const at = [];
+  const tick = (now) => {
+    if (at.push(now) < 9) requestAnimationFrame(tick);
+    else ok(at.slice(1).map((v, i) => v - at[i]).sort((a, b) => a - b)[4]);
+  };
+  requestAnimationFrame(tick);
+  setTimeout(ok, 1200, 16.7); // a hidden page gets no frames
+});
 
 export function pickQuality() {
   const small = Math.min(innerWidth, innerHeight) < 620 || matchMedia('(pointer: coarse)').matches;
@@ -82,6 +89,8 @@ export async function createWorld({ canvas, quality, state: init = {}, layout = 
   scene.add(lamps.group);
   const shelter = makeShelter(layout);
   const waterY = () => -live.tideRange * (1 - live.tide);
+  let awake = 0; // seconds of drawing still owed when motion is off, see loop()
+  function wake() { awake = 1; }
 
   const ctx = {
     THREE, scene, camera, renderer, layout, state, live, mats, quality, high, land, float, lamps, shelter,
@@ -91,6 +100,7 @@ export async function createWorld({ canvas, quality, state: init = {}, layout = 
     motion: (x, z, t, out) => waveMotion(shelter, x, z, t, live.storm, out),
     quayY: ASSUMED.quayAboveHighWater,
     refreshShadows: () => { renderer.shadowMap.needsUpdate = true; },
+    wake, // for a part that changes the picture without a change of state
     env: {}, // the sky module publishes sun direction and colours here
   };
 
@@ -103,6 +113,10 @@ export async function createWorld({ canvas, quality, state: init = {}, layout = 
     await new Promise((r) => setTimeout(r)); // let the page paint between parts
   }
   lamps.build();
+
+  // A phone saving power shows 30 frames a second. That is its screen, not a slow
+  // machine, so a frame only counts as late against the pace the screen can keep.
+  const slowAt = Math.max(27, Math.min(await screenBeat(), 34) * 1.3);
 
   // Post: bloom only where it earns its keep.
   let composer = null, bloom = null;
@@ -134,7 +148,7 @@ export async function createWorld({ canvas, quality, state: init = {}, layout = 
     if (times.length < 6 || times.reduce((a, b) => a + b, 0) < 1200) return;
     const mid = times.sort((a, b) => a - b)[times.length >> 1];
     times.length = 0;
-    slowRuns = mid > 27 ? slowRuns + 1 : 0;
+    slowRuns = mid > slowAt ? slowRuns + 1 : 0;
     if (slowRuns < 2 || rung === RUNGS.length - 1) return;
     slowRuns = 0;
     const was = renderer.getPixelRatio(), mirror = made.water?.reflections;
@@ -153,6 +167,7 @@ export async function createWorld({ canvas, quality, state: init = {}, layout = 
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     if (composer) { composer.setPixelRatio(dpr); composer.setSize(w, h); }
+    wake();
   }
 
   const listeners = new Set();
@@ -169,7 +184,9 @@ export async function createWorld({ canvas, quality, state: init = {}, layout = 
     const quick = !state.motion;
     const go = (k, to, rate) => (live[k] = quick ? to : ease(live[k], to, dt, rate));
     const h0 = live.hour;
-    go('hour', state.hour, 2.2); go('storm', state.storm, 1.2); go('tide', state.tide, 3.5); go('tideRange', state.tideRange, 3.5);
+    const by = ((state.hour - live.hour + 36) % 24) - 12; // the short way round the clock
+    live.hour = quick || Math.abs(by) < 1e-4 ? state.hour % 24 : (live.hour + by * (1 - Math.exp(-dt * 2.2)) + 24) % 24;
+    go('storm', state.storm, 1.2); go('tide', state.tide, 3.5); go('tideRange', state.tideRange, 3.5);
     go('filled', state.filled, 4); go('fingersOut', state.fingersOut, 1.1);
     const tk = targetK();
     for (let i = 0; i < 3; i++) {
@@ -195,16 +212,30 @@ export async function createWorld({ canvas, quality, state: init = {}, layout = 
     if (composer) composer.render(); else renderer.render(scene, camera);
   }
 
+  // With motion off, a view nobody touches is a still picture. It is drawn while
+  // something changes and for a second after, so shadows and reflections catch up.
+  const drawn = { at: new THREE.Matrix4(), through: new THREE.Matrix4() };
+  function stirring(dt) {
+    camera.updateMatrixWorld();
+    if (!drawn.at.equals(camera.matrixWorld) || !drawn.through.equals(camera.projectionMatrix)) wake();
+    drawn.at.copy(camera.matrixWorld); drawn.through.copy(camera.projectionMatrix);
+    if (made.works?.launchState?.().running || made.boats?.underWay) wake();
+    if (awake <= 0) return false;
+    awake -= dt;
+    return true;
+  }
+
   let raf = 0, last = 0, onFrame = null;
   const loop = (now) => {
     raf = requestAnimationFrame(loop);
-    const dt = last ? (now - last) / 1000 : 0.016;
+    const dt = Math.min(last ? (now - last) / 1000 : 0.016, 0.1);
     if (last) pace(now - last);
     last = now;
-    onFrame?.(Math.min(dt, 0.1), t);
+    onFrame?.(dt, t);
     step(dt);
-    render();
+    if (state.motion || stirring(dt)) render();
   };
+  renderer.domElement.addEventListener('webglcontextrestored', wake);
 
   resize();
   applyAll(null);
@@ -213,17 +244,19 @@ export async function createWorld({ canvas, quality, state: init = {}, layout = 
   return {
     THREE, scene, camera, renderer, layout, state, live, mats, ctx, modules: made, quality, shelter, waterY,
     get time() { return t; },
-    resize, step, render,
+    resize, step, render, wake,
+    /** Milliseconds a frame may take before this screen counts it as late. */
+    slowAt,
     /** Change any part of the state. Modules ease towards it. */
-    set(patch) { const prev = { ...state }; Object.assign(state, patch); applyAll(prev); },
+    set(patch) { const prev = { ...state }; Object.assign(state, patch); applyAll(prev); wake(); },
     /** Jump straight to the current state, no easing. */
-    settle() { Object.assign(live, { hour: state.hour, storm: state.storm, tide: state.tide, tideRange: state.tideRange, filled: state.filled, fingersOut: state.fingersOut }); live.k = targetK().slice(); step(0.001); renderer.shadowMap.needsUpdate = true; },
+    settle() { Object.assign(live, { hour: state.hour, storm: state.storm, tide: state.tide, tideRange: state.tideRange, filled: state.filled, fingersOut: state.fingersOut }); live.k = targetK().slice(); step(0.001); renderer.shadowMap.needsUpdate = true; wake(); },
     onChange(f) { listeners.add(f); return () => listeners.delete(f); },
-    start(frame) { onFrame = frame || onFrame; if (!raf) { last = 0; raf = requestAnimationFrame(loop); } },
+    start(frame) { onFrame = frame || onFrame; if (!raf) { last = 0; wake(); raf = requestAnimationFrame(loop); } },
     stop() { cancelAnimationFrame(raf); raf = 0; },
     get running() { return !!raf; },
     /** 0 is the full picture; higher means it was lightened to keep moving. */
     get rung() { return rung; },
-    dispose() { this.stop(); renderer.dispose(); },
+    dispose() { this.stop(); renderer.dispose(); if (!renderer.getContext().isContextLost()) renderer.forceContextLoss(); }, // or the browser keeps the old picture's memory
   };
 }

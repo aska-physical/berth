@@ -132,9 +132,10 @@ questions, not settled here. See `research-questions.md`.
   sharing walls, roof and services. One building to heat, clean and maintain.
 - **Events lawn** for gatherings that bring people, and income, without new
   buildings.
-- **Parking, 225 spaces**, about 0.6 per boat plus restaurant and staff
-  allowance. Permits for berth holders, visitor fees, and electric vehicle
-  charging as a paid extra.
+- **Parking, 225 spaces.** The rule is 0.6 for each berth on the water, 0.2 for
+  each dry-stack boat and 0.5 for each member of staff, about 165 in all. The
+  rest serve the restaurant, the shop and events. Permits for berth holders,
+  visitor fees, and electric vehicle charging as a paid extra.
 - **Dry stack, 80 boats.** Boats stored on racks on land, launched by
   forklift when the owner phones ahead. Cheaper per boat than water space,
   no antifouling, and it fills land that cannot hold berths.

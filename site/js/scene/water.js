@@ -11,7 +11,7 @@
 
 import * as THREE from '../../vendor/three.bundle.min.js';
 import { FIELD, WAVES_GLSL } from './waves.js';
-import { SKY_GLSL, makeCoast, makeNoise, makeSkyUniforms } from './sky.js';
+import { SKY_GLSL, makeBareCoast, makeCoast, makeNoise, makeSkyUniforms } from './sky.js';
 import { rng } from './materials.js';
 
 /* -------------------------------------------------------------- textures */
@@ -83,10 +83,11 @@ function breakwaterDistance(layout) {
 }
 
 const SHORE = { x0: -9200, x1: 10200, n: 1024 };
-function shoreTexture(coast) {
-  const d = new Float32Array(SHORE.n * 2);
-  for (let i = 0; i < SHORE.n; i++) { const x = SHORE.x0 + ((i + 0.5) / SHORE.n) * (SHORE.x1 - SHORE.x0); d[i * 2] = coast(x); d[i * 2 + 1] = (coast(x + 6) - coast(x - 6)) / 12; }
-  return half(d, SHORE.n, 1, THREE.RGFormat);
+/** Where the shore runs and how it slopes, with the quay (r, g) and before it (b, a). */
+function shoreTexture(...coasts) {
+  const d = new Float32Array(SHORE.n * 4);
+  coasts.forEach((coast, k) => { for (let i = 0; i < SHORE.n; i++) { const x = SHORE.x0 + ((i + 0.5) / SHORE.n) * (SHORE.x1 - SHORE.x0), q = i * 4 + k * 2; d[q] = coast(x); d[q + 1] = (coast(x + 6) - coast(x - 6)) / 12; } });
+  return half(d, SHORE.n, 1, THREE.RGBAFormat);
 }
 
 /* ------------------------------------------------------------------ mesh */
@@ -170,7 +171,7 @@ const waterFrag = /* glsl */ `
 #include <lights_pars_begin>
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
-uniform sampler2D uNoise,uWall,uShore,uRefl; uniform float uWaterY,uReflOn,uFocal,uAspect,uNight; uniform vec3 uSkyLight,uSunLight,uFoamTint;
+uniform sampler2D uNoise,uWall,uShore,uRefl; uniform float uWaterY,uReflOn,uFocal,uAspect,uNight,uBare; uniform vec3 uSkyLight,uSunLight,uFoamTint;
 varying vec3 vW; varying vec4 vM; varying float vH;
 ${WAVES_GLSL}
 ${SURFACE_GLSL}
@@ -185,9 +186,9 @@ vec3 glitter(vec3 L, vec3 colour, vec3 V, vec2 s, float var){
 void main(){
   vec2 p=vW.xz;
   if(p.y<-2.&&p.x>uLandX.x&&p.x<uLandX.y) discard;
-  vec2 shoreAt=texture2D(uShore,vec2((p.x-(${f1(SHORE.x0)}))/${f1(SHORE.x1 - SHORE.x0)},.5)).rg;
-  float natural=smoothstep(0.,14.,max(uLandX.x-p.x,p.x-uLandX.y));
-  float dShore=(p.y-shoreAt.x)/sqrt(1.+shoreAt.y*shoreAt.y)+uWaterY*7.7*natural; // the beach dries as the tide falls
+  vec4 line=texture2D(uShore,vec2((p.x-(${f1(SHORE.x0)}))/${f1(SHORE.x1 - SHORE.x0)},.5)); vec2 shoreAt=mix(line.rg,line.ba,uBare);
+  float natural=max(uBare,smoothstep(0.,14.,max(uLandX.x-p.x,p.x-uLandX.y)));
+  float dShore=(p.y-shoreAt.x)/sqrt(1.+shoreAt.y*shoreAt.y)+uWaterY*7.7*natural+5.4*uBare; // the beach dries as the tide falls; the one before the quay lies a little lower
   if(dShore<-16.) discard; // never let the sea show through low ground behind a beach
   vec3 toP=vW-cameraPosition; float dist=length(toP); vec3 V=-toP/dist;
   float foot=max(length(dFdx(p)),length(dFdy(p)));
@@ -251,7 +252,7 @@ void main(){
   float surge=.5+.5*sin(uTime*.9+g2*14.+p.x*.02);
   float wash=mix(1.1,3.2+4.*uStorm+surge*2.2,sea);
   float foam=smoothstep(wash,wash*.1,dWall+(fn-.5)*wash*1.8)*mix(.38,.85,sea)*smoothstep(-15.,-6.,dWall);
-  float lap=mix(.9,3.4+8.*uStorm+surge*2.8,natural);
+  float lap=mix(.9,3.4+8.*uStorm+surge*2.8,natural)*(1.+1.4*uBare); // an open beach takes the whole sea
   foam=max(foam,smoothstep(lap,lap*.15,abs(dShore-lap*.35)+(fn-.44)*lap*3.2)*mix(.30,.72,natural));
   // a second, thinner line where the last wave is dying
   foam=max(foam,natural*.45*smoothstep(.16,.0,abs(fract(dShore/26.-uTime*.05+g2*1.2)-.5))*smoothstep(44.,8.,dShore)*smoothstep(.42,.66,fn));
@@ -321,7 +322,7 @@ export async function create(ctx) {
   const own = {
     uShelter: { value: shelterTexture(ctx.shelter) }, uTime: { value: 0 }, uStorm: { value: live.storm }, uWaterY: { value: ctx.waterY() }, uNight: { value: 0 },
     uRipple: { value: makeRipples() }, uWall: { value: breakwaterDistance(layout) }, uShore: { value: null },
-    uLandX: { value: new THREE.Vector2(B.x0, B.x1) }, uCalm: { value: 1 },
+    uLandX: { value: new THREE.Vector2(B.x0, B.x1) }, uCalm: { value: 1 }, uBare: { value: 0 },
     uToe: { value: new THREE.Vector3(bw.crestWidth / 2, bw.crest, bw.slope) }, // where the rock slope meets the water, at any tide
     uRefl: { value: null }, uReflOn: { value: 0 }, uMirror: { value: new THREE.Matrix4() }, uFocal: { value: 1 }, uAspect: { value: 1.6 },
     uNoise: { value: null },
@@ -421,6 +422,7 @@ export async function create(ctx) {
     update(dt, t) {
       own.uTime.value = t; own.uStorm.value = live.storm; own.uWaterY.value = ctx.waterY(); own.uNight.value = live.night;
       const k = Math.max(0, Math.min(1, (live.k[0] - 0.25) / 0.6)); own.uCalm.value = k * k * (3 - 2 * k);
+      own.uBare.value = 1 - THREE.MathUtils.smoothstep(live.k[0], 0.05, 0.45); // no quay yet: surf along the whole beach
       own.uToe.value.y = bw.crest + ctx.land[1].position.y; // foam follows the breakwater up while it is being built
       if (env.lightColor) {
         // Light that enters the water and comes back: some from the sky, some from the sun.
@@ -429,7 +431,7 @@ export async function create(ctx) {
         own.uSkyLight.value.copy(env.ambient).multiplyScalar(1.9 + 3.6 * live.night);
         own.uSunLight.value.copy(L).lerp(tone.setRGB(grey * 0.92, grey * 0.98, grey * 1.1), 0.7).multiplyScalar(0.55 * Math.max(env.lightDir.y, 0) + 0.05);
       }
-      if (!own.uShore.value) own.uShore.value = shoreTexture(env.coast || makeCoast(layout)); // the land is only complete by now
+      if (!own.uShore.value) { const coast = env.coast || makeCoast(layout); own.uShore.value = shoreTexture(coast, env.bareCoast || makeBareCoast(layout, coast)); } // the land is only complete by now
       if (ctx.lamps.list.length !== counted) buildStreaks();
       if (streaks) streaks.visible = live.night > 0.03;
     },

@@ -122,7 +122,7 @@ seasonality, phase timing, itemised build cost. Any investor conversation
 must add those before a number is relied on.
 
 **Counted twice:** the 12 guest berths pay monthly rent here and nightly fees in
-other income. Taking one of them out lowers 8.4% to 8.1%.
+other income. Taking that monthly rent out lowers 8.4% to 8.1%.
 
 **Bad-case test:** drop filled share to 60% and see whether the pattern still
 carries itself. The return falls to 6.7%, before loan and tax.

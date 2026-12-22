@@ -1,6 +1,8 @@
 // Service yard, travel lift, lane and the ground they stand on. Dirty work
 // stays in one contained place: every drop from the wash pad runs to a drain
 // and through an oil trap before it goes anywhere else.
+// Phase 1 has the ground, the forklift lane, the fence and the lights. The
+// working yard on it opens in Phase 2, when it is paid for.
 
 import * as THREE from '../../vendor/three.bundle.min.js';
 import { COLOR } from './materials.js';
@@ -145,7 +147,7 @@ class Marks {
 export function buildYard(ctx, land1, land2, stackFloor) {
   const { yard: Y, lane, lift, stack } = ctx.layout.land, high = ctx.high, q = ctx.quayY, g0 = q + 0.16;
   // Plan rectangles nobody can walk through: [x0, z0, x1, z1, phase].
-  const solids = [], keepOut = (x, z, w, d, phase = 1) => solids.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2, phase]);
+  const solids = [], keepOut = (x, z, w, d, phase = 2) => solids.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2, phase]);
   const xE = Math.min(Y.x1 + 12, ctx.layout.breakwater.spur[0].x - 8);
 
   // ---- ground: lane, yard, quay apron (phase 1) and the stack floor (phase 2)
@@ -163,7 +165,7 @@ export function buildYard(ctx, land1, land2, stackFloor) {
   const ground2 = G2.mesh(slabMat, { cast: false, name: 'works-ground-2' }); ctx.land[2].add(ground2);
 
   // ---- painted lines
-  const M = new Marks(g0 + 0.03), line = '#ece7d8', yel = '#eab42c';
+  const M = new Marks(g0 + 0.03), M2 = new Marks(g0 + 0.03), line = '#ece7d8', yel = '#eab42c';
   for (const x of [lane.x0 + 1.1, lane.x1 - 1.1]) M.rect(x - 0.28, lane.z0 + 1, x + 0.28, -3, line);
   for (let z = lane.z0 + 8; z < -58; z += 18) M.rect(lane.cx - 0.22, z, lane.cx + 0.22, z + 9, line);
   // keep-clear box where the forks reach over the quay
@@ -171,26 +173,26 @@ export function buildYard(ctx, land1, land2, stackFloor) {
   for (let k = 0; k < 7; k++) { const a = lane.x0 + 2.4 + k * 3.9; M.stripe(a, -28.2, Math.min(a + 14, lane.x1 - 2.4), -28.2 - Math.min(19.6, (lane.x1 - 2.4 - a) * 1.4), 0.5, yel); }
   for (let k = 0; k < 8; k++) { const z = -23.5 + k * 2.6; if (z + 1.3 < -5) M.rect(lane.x0 + 1.6, z, lane.x1 - 1.6, z + 1.3, line); } // crossing to the fuel gate
   for (let x = lane.x1 + 3; x < ctx.layout.fuel.gate.x - 7; x += 7) M.rect(x, -7.2, x + 4, -6.8, line);
-  M.stripe(lift.x - 17, Y.z1 - 60, lift.x - 17, -2, 0.4, yel); M.stripe(lift.x + 17, Y.z1 - 60, lift.x + 17, -2, 0.4, yel); // travel lift track
+  M2.stripe(lift.x - 17, Y.z1 - 60, lift.x - 17, -2, 0.4, yel); M2.stripe(lift.x + 17, Y.z1 - 60, lift.x + 17, -2, 0.4, yel); // travel lift track
 
   // ---- wash pad: tinted slab, grated drain all round, three-chamber oil trap
   const wp = { x0: lift.x - 15.4, x1: lift.x + 15.4, z0: Y.z1 - 54, z1: Y.z1 - 8 };
-  M.rect(wp.x0, wp.z0, wp.x1, wp.z1, '#93a5a6');
-  const L1 = land1;
+  M2.rect(wp.x0, wp.z0, wp.x1, wp.z1, '#93a5a6');
+  const L1 = land1, L2 = land2;
   const drain = (x0, z0, x1, z1) => {
-    M.rect(x0, z0, x1, z1, '#1d2526'); const alongX = x1 - x0 > z1 - z0, len = alongX ? x1 - x0 : z1 - z0, step = high ? 0.55 : 2.4;
-    for (let k = step / 2; k < len; k += step) alongX ? L1.box(step * 0.42, 0.07, z1 - z0, x0 + k, g0 + 0.12, (z0 + z1) / 2, '#a3abaa', SURF.galv) : L1.box(x1 - x0, 0.07, step * 0.42, (x0 + x1) / 2, g0 + 0.12, z0 + k, '#a3abaa', SURF.galv);
+    M2.rect(x0, z0, x1, z1, '#1d2526'); const alongX = x1 - x0 > z1 - z0, len = alongX ? x1 - x0 : z1 - z0, step = high ? 0.55 : 2.4;
+    for (let k = step / 2; k < len; k += step) alongX ? L2.box(step * 0.42, 0.07, z1 - z0, x0 + k, g0 + 0.12, (z0 + z1) / 2, '#a3abaa', SURF.galv) : L2.box(x1 - x0, 0.07, step * 0.42, (x0 + x1) / 2, g0 + 0.12, z0 + k, '#a3abaa', SURF.galv);
   };
   drain(wp.x0 - 1, wp.z0 - 1, wp.x1 + 1, wp.z0); drain(wp.x0 - 1, wp.z1, wp.x1 + 1, wp.z1 + 1); drain(wp.x0 - 1, wp.z0, wp.x0, wp.z1); drain(wp.x1, wp.z0, wp.x1 + 1, wp.z1);
   const tx = wp.x1 + 8;
   drain(wp.x1 + 1, wp.z0 + 7.5, tx - 3, wp.z0 + 8.5);
-  L1.box(6.4, 0.5, 15, tx, g0 + 0.2, wp.z0 + 12, '#a9a598', SURF.concrete, { c: 0.1 });
-  for (let k = 0; k < 3; k++) { L1.box(5, 0.16, 3.8, tx, g0 + 0.5, wp.z0 + 7.4 + k * 4.6, '#6f7a78', SURF.galv, { c: 0.05 }); L1.box(0.9, 0.12, 0.2, tx, g0 + 0.62, wp.z0 + 7.4 + k * 4.6, '#cfd3cf', SURF.steel); }
-  L1.cyl(0.22, 0.22, 7.5, tx + 2.6, g0, wp.z0 + 18.4, '#d7dbd6', SURF.galv, 10); L1.cyl(0.36, 0.1, 0.5, tx + 2.6, g0 + 7.5, wp.z0 + 18.4, '#d7dbd6', SURF.galv, 10);
-  L1.cyl(1.9, 1.9, 5.6, tx + 0.2, g0, wp.z0 + 24.5, '#2f6f52', SURF.paint, high ? 22 : 12); L1.cyl(1.9, 0.5, 0.7, tx + 0.2, g0 + 5.6, wp.z0 + 24.5, '#2f6f52', SURF.paint, high ? 22 : 12); // recovered-oil tank
-  L1.hose([[tx + 0.2, g0 + 0.6, wp.z0 + 17], [tx + 0.2, g0 + 1.6, wp.z0 + 19.6], [tx + 0.2, g0 + 1.2, wp.z0 + 22.7]], 0.16, '#d7dbd6', SURF.galv, 10, 6);
+  L2.box(6.4, 0.5, 15, tx, g0 + 0.2, wp.z0 + 12, '#a9a598', SURF.concrete, { c: 0.1 });
+  for (let k = 0; k < 3; k++) { L2.box(5, 0.16, 3.8, tx, g0 + 0.5, wp.z0 + 7.4 + k * 4.6, '#6f7a78', SURF.galv, { c: 0.05 }); L2.box(0.9, 0.12, 0.2, tx, g0 + 0.62, wp.z0 + 7.4 + k * 4.6, '#cfd3cf', SURF.steel); }
+  L2.cyl(0.22, 0.22, 7.5, tx + 2.6, g0, wp.z0 + 18.4, '#d7dbd6', SURF.galv, 10); L2.cyl(0.36, 0.1, 0.5, tx + 2.6, g0 + 7.5, wp.z0 + 18.4, '#d7dbd6', SURF.galv, 10);
+  L2.cyl(1.9, 1.9, 5.6, tx + 0.2, g0, wp.z0 + 24.5, '#2f6f52', SURF.paint, high ? 22 : 12); L2.cyl(1.9, 0.5, 0.7, tx + 0.2, g0 + 5.6, wp.z0 + 24.5, '#2f6f52', SURF.paint, high ? 22 : 12); // recovered-oil tank
+  L2.hose([[tx + 0.2, g0 + 0.6, wp.z0 + 17], [tx + 0.2, g0 + 1.6, wp.z0 + 19.6], [tx + 0.2, g0 + 1.2, wp.z0 + 22.7]], 0.16, '#d7dbd6', SURF.galv, 10, 6);
   // wash posts with a coiled hose
-  for (const z of [wp.z0 + 8, wp.z1 - 8]) { const x = wp.x0 - 2.4; L1.box(0.8, 5, 0.8, x, g0 + 2.5, z, '#2d5b78', SURF.paint, { c: 0.08 }); for (let k = 0; k < 3; k++) L1.add(new THREE.TorusGeometry(0.8 + k * 0.05, 0.1, high ? 5 : 4, high ? 16 : 10), '#e8b92a', SURF.rubber, place(x + 0.5 + k * 0.14, g0 + 3.1, z, Math.PI / 2)); }
+  for (const z of [wp.z0 + 8, wp.z1 - 8]) { const x = wp.x0 - 2.4; L2.box(0.8, 5, 0.8, x, g0 + 2.5, z, '#2d5b78', SURF.paint, { c: 0.08 }); for (let k = 0; k < 3; k++) L2.add(new THREE.TorusGeometry(0.8 + k * 0.05, 0.1, high ? 5 : 4, high ? 16 : 10), '#e8b92a', SURF.rubber, place(x + 0.5 + k * 0.14, g0 + 3.1, z, Math.PI / 2)); }
 
   // ---- boats ashore
   const yb = (type, o, list) => {
@@ -198,32 +200,32 @@ export function buildYard(ctx, land1, land2, stackFloor) {
     // feel for the underside of the hull from below
     const probe = new THREE.Mesh(b.geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), ray = new THREE.Raycaster(), up = new THREE.Vector3(0, 1, 0);
     const under = (lift) => (u, w) => { ray.set(new THREE.Vector3(u, -20, w), up); const hit = ray.intersectObject(probe)[0]; return hit ? hit.point.y + b.draft + lift : null; };
-    list.forEach(([x, z, ry, lift], i) => { mesh.setMatrixAt(i, place(x, g0 + lift + b.draft, z, ry)); stands(L1, x, z, ry, g0, b.length, b.beam, lift, high, under(lift)); });
+    list.forEach(([x, z, ry, lift], i) => { mesh.setMatrixAt(i, place(x, g0 + lift + b.draft, z, ry)); stands(L2, x, z, ry, g0, b.length, b.beam, lift, high, under(lift)); });
     list.forEach(([x, z]) => keepOut(x, z, b.beam * 0.8, b.length * 0.8));
-    mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'yard-' + type; ctx.land[1].add(mesh); return b;
+    mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'yard-' + type; ctx.land[2].add(mesh); return b;
   };
   const wx = Y.x0 + 8.5;
   yb('sloop', { length: 36, hull: COLOR.hullNavy, accent: COLOR.teak }, [[wx, Y.z0 + 60, 0, 1.2], [lift.x - 1, Y.z0 + 26, 0.0, 1.2]]);
   yb('express', { length: 32, hull: COLOR.hull, accent: COLOR.hullRed }, [[wx, Y.z0 + 100, Math.PI, 1.6]]);
-  wrapped(L1, place(wx, g0 + 1.6, Y.z0 + 22), 33, 11); stands(L1, wx, Y.z0 + 22, 0, g0, 33, 11, 1.6, high, (u) => 1.6 + Math.abs(u) * 0.31);
+  wrapped(L2, place(wx, g0 + 1.6, Y.z0 + 22), 33, 11); stands(L2, wx, Y.z0 + 22, 0, g0, 33, 11, 1.6, high, (u) => 1.6 + Math.abs(u) * 0.31);
 
   // ---- workshops along the east side, doors to the west
   const bw = 24, bd = 40, bz = Y.z0 + 3, x1 = Y.x1, x0 = x1 - bd, doors = [1, 0.55, 1, 0.08];
   for (let i = 0; i < Y.bays; i++) bay(land2, ctx, { x0, x1, z0: bz + i * bw, z1: bz + (i + 1) * bw, y: g0, door: doors[i % 4], num: i + 1, phase: 2, fit: ['blue', 'bench', 'sand', 'bench'][i % 4] });
   const sz = bz + Y.bays * bw + 5;
-  bay(land1, ctx, { x0, x1, z0: sz, z1: sz + 32, y: g0, door: 0.9, num: 0, phase: 1, fit: 'sand' });
-  solids.push([x0, bz, x1, bz + Y.bays * bw, 2], [x0, sz, x1, sz + 32, 1], [x1 - 21, sz + 38, x1 - 1, sz + 55, 1]);
+  bay(land2, ctx, { x0, x1, z0: sz, z1: sz + 32, y: g0, door: 0.9, num: 0, phase: 2, fit: 'sand' });
+  solids.push([x0, bz, x1, bz + Y.bays * bw, 2], [x0, sz, x1, sz + 32, 2], [x1 - 21, sz + 38, x1 - 1, sz + 55, 2]);
   keepOut(wx, Y.z0 + 22, 9, 28); keepOut(tx, wp.z0 + 15, 6, 22); keepOut(x0 + 4, sz + 43, 4, 15); keepOut(x0 - 5, sz + 42, 4, 9); keepOut(Y.cx - 8, Y.z0 + 5, 44, 4);
-  container(L1, x1 - 11, g0, sz + 42, 0, '#2f6b73', high); container(L1, x1 - 11, g0, sz + 51, 0, '#a9583c', high);
+  container(L2, x1 - 11, g0, sz + 42, 0, '#2f6b73', high); container(L2, x1 - 11, g0, sz + 51, 0, '#a9583c', high);
   // bins: general, metal, oily rags
-  ['#3b4a4d', '#2d5b78', '#b23a2e'].forEach((c, i) => { const x = x0 + 4, z = sz + 38 + i * 5.2; L1.box(3.4, 3.6, 4.2, x, g0 + 2.3, z, c, SURF.paint, { c: 0.25 }); L1.box(3.7, 0.4, 4.5, x, g0 + 4.2, z, '#22282b', SURF.matt, { c: 0.15 }); for (const a of [-1, 1]) L1.cyl(0.35, 0.35, 0.3, x + a * 1.2, g0 + 0.1, z + 1.6, '#15191a', SURF.rubber, 8); });
+  ['#3b4a4d', '#2d5b78', '#b23a2e'].forEach((c, i) => { const x = x0 + 4, z = sz + 38 + i * 5.2; L2.box(3.4, 3.6, 4.2, x, g0 + 2.3, z, c, SURF.paint, { c: 0.25 }); L2.box(3.7, 0.4, 4.5, x, g0 + 4.2, z, '#22282b', SURF.matt, { c: 0.15 }); for (const a of [-1, 1]) L2.cyl(0.35, 0.35, 0.3, x + a * 1.2, g0 + 0.1, z + 1.6, '#15191a', SURF.rubber, 8); });
   // pallets, trestles, a rolling platform: the yard is used
-  for (const [px, pz] of [[x0 - 5, sz + 40], [x0 - 5.4, sz + 45]]) for (let k = 0; k < 3; k++) { L1.box(4, 0.12, 3.4, px, g0 + 0.55 + k * 0.6, pz, '#a8794c', SURF.timber); for (const e of [-1.5, 0, 1.5]) L1.box(0.3, 0.4, 3.4, px + e, g0 + 0.28 + k * 0.6, pz, '#8a6a47', SURF.timber); }
-  { const px = wx + 9.5, pz = Y.z0 + 98; for (const a of [-1, 1]) for (const b of [-1, 1]) L1.rod([px + a * 1.6, g0, pz + b * 3], [px + a * 1.6, g0 + 9.4, pz + b * 3], 0.1, '#e8b92a', SURF.paint, 5); L1.box(3.6, 0.2, 6.4, px, g0 + 6, pz, '#a8794c', SURF.timber); for (const hh of [7.6, 9.3]) for (const a of [-1, 1]) L1.bar([px + a * 1.6, g0 + hh, pz - 3], [px + a * 1.6, g0 + hh, pz + 3], 0.12, 0.12, '#e8b92a', SURF.paint); }
+  for (const [px, pz] of [[x0 - 5, sz + 40], [x0 - 5.4, sz + 45]]) for (let k = 0; k < 3; k++) { L2.box(4, 0.12, 3.4, px, g0 + 0.55 + k * 0.6, pz, '#a8794c', SURF.timber); for (const e of [-1.5, 0, 1.5]) L2.box(0.3, 0.4, 3.4, px + e, g0 + 0.28 + k * 0.6, pz, '#8a6a47', SURF.timber); }
+  { const px = wx + 9.5, pz = Y.z0 + 98; for (const a of [-1, 1]) for (const b of [-1, 1]) L2.rod([px + a * 1.6, g0, pz + b * 3], [px + a * 1.6, g0 + 9.4, pz + b * 3], 0.1, '#e8b92a', SURF.paint, 5); L2.box(3.6, 0.2, 6.4, px, g0 + 6, pz, '#a8794c', SURF.timber); for (const hh of [7.6, 9.3]) for (const a of [-1, 1]) L2.bar([px + a * 1.6, g0 + hh, pz - 3], [px + a * 1.6, g0 + hh, pz + 3], 0.12, 0.12, '#e8b92a', SURF.paint); }
 
   // spare spars on padded racks along the north edge
-  for (const w of [-14, 0, 14]) { const px = Y.cx - 8 + w, pz = Y.z0 + 5; for (const e of [-1, 1]) L1.bar([px, g0, pz + e * 1.7], [px, g0 + 3.4, pz + e * 0.9], 0.25, 0.25, '#2d5b78', SURF.paint); for (const yy of [1.7, 3.3]) L1.box(0.4, 0.3, 3, px, g0 + yy, pz, '#2d5b78', SURF.paint); }
-  [[3.62, -0.8, 44, 0.3], [3.62, 0.3, 39, 0.27], [2.02, -0.2, 41, 0.3]].forEach(([yy, dz, len, rad]) => L1.rod([Y.cx - 8 - len / 2, g0 + yy, Y.z0 + 5 + dz], [Y.cx - 8 + len / 2, g0 + yy, Y.z0 + 5 + dz], rad, '#dfe2dd', SURF.galv, 9));
+  for (const w of [-14, 0, 14]) { const px = Y.cx - 8 + w, pz = Y.z0 + 5; for (const e of [-1, 1]) L2.bar([px, g0, pz + e * 1.7], [px, g0 + 3.4, pz + e * 0.9], 0.25, 0.25, '#2d5b78', SURF.paint); for (const yy of [1.7, 3.3]) L2.box(0.4, 0.3, 3, px, g0 + yy, pz, '#2d5b78', SURF.paint); }
+  [[3.62, -0.8, 44, 0.3], [3.62, 0.3, 39, 0.27], [2.02, -0.2, 41, 0.3]].forEach(([yy, dz, len, rad]) => L2.rod([Y.cx - 8 - len / 2, g0 + yy, Y.z0 + 5 + dz], [Y.cx - 8 + len / 2, g0 + yy, Y.z0 + 5 + dz], rad, '#dfe2dd', SURF.galv, 9));
 
   // ---- low slatted fence: keeps the public side and the working side apart
   const fence = (ax, az, bx, bz) => {
@@ -239,7 +241,7 @@ export function buildYard(ctx, land1, land2, stackFloor) {
   // ---- floodlights
   const flood = (x, z, tx2, tz2) => {
     const h = 29, dx = tx2 - x, dz = tz2 - z, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, ry = Math.atan2(ux, uz);
-    keepOut(x, z, 1.4, 1.4);
+    keepOut(x, z, 1.4, 1.4, 1);
     L1.cyl(0.75, 0.75, 2.2, x, g0 - 0.1, z, '#c9c5ba', SURF.concrete, 12); L1.cyl(0.42, 0.22, h, x, g0 + 2, z, '#8f9999', SURF.galv, 10);
     L1.box(3.8, 0.22, 0.22, x, g0 + h + 1.8, z, '#8f9999', SURF.galv, { ry });
     for (const e of [-1.25, 1.25]) { const lx = x + uz * e + ux * 0.4, lz = z - ux * e + uz * 0.4; L1.box(1.5, 0.3, 1.3, lx, g0 + h + 1.9, lz, DARK, SURF.paint, { ry, rx: 0.35 }); L1.box(1.2, 0.08, 1.0, lx + ux * 0.05, g0 + h + 1.72, lz + uz * 0.05, '#fff3dc', SURF.lamp, { ry, rx: 0.35 }); }
@@ -248,8 +250,9 @@ export function buildYard(ctx, land1, land2, stackFloor) {
   flood(Y.x0 - 5, Y.z0 + 8, Y.cx, Y.z0 + 40); flood(Y.x0 - 5, Y.z0 + 82, Y.cx, Y.z0 + 90); flood(Y.x0 - 5, Y.z1 + 4, Y.cx - 10, Y.z1 - 30); flood(x0 - 2, sz + 34, lift.x, sz + 10); flood(lane.x0 - 6, stack.z1 + 14, lane.cx, stack.z1 + 40);
 
   liftPiers(ctx, land2, lift, g0, high);
-  const marks = M.P.mesh(worksMaterial(ctx, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), { cast: false, name: 'works-marks' });
-  ctx.land[1].add(marks);
+  const marksMat = worksMaterial(ctx, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  ctx.land[1].add(M.P.mesh(marksMat, { cast: false, name: 'works-marks-1' }));
+  ctx.land[2].add(M2.P.mesh(marksMat, { cast: false, name: 'works-marks-2' }));
   return { solids };
 }
 

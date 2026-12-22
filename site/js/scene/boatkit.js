@@ -1124,11 +1124,8 @@ function finish(h, beam, { height, cabin, mast = null, uBow, uStern, inset }) {
   return { beam, draft: h.draft, height, cabin, mast, cleats: { bow: at(uBow), mid: at(0.46), stern: at(uStern) } };
 }
 
+// Drawn for these lengths, ft: centre 22 to 30, express 28 to 40, flybridge 42 to 64, trawler 34 to 48, sloop 28 to 50, cat 34 to 42.
 const TYPES = { centre, express, flybridge, trawler, sloop, cat };
-export const BOAT_TYPES = Object.keys(TYPES);
-
-/** Shortest and longest boat each type is drawn for, in feet. */
-export const LENGTHS = { centre: [22, 30], express: [28, 40], flybridge: [42, 64], trawler: [34, 48], sloop: [28, 50], cat: [34, 42] };
 
 let nextPaint = 1;
 function paints(o) {

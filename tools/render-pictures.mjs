@@ -23,7 +23,7 @@ const stills = Object.entries(STILLS).filter(([n]) => want(n)).map(([n, s]) => (
 if (stills.length) execFileSync(process.execPath, [`${root}tools/shot.mjs`, `--shots=${JSON.stringify(stills)}`], { stdio: 'inherit' });
 
 // ── The landing page: each picture is the exact frame it stands in for ──
-const FLIGHT = { hero: ['hero', 0], entrance: ['entrance', 0.6], empty: ['empty', 0.12], phase1: ['phase1', 0.1], phase3: ['phase3', 0.1], phase2: ['phase2', 0.1], earnings: ['earns', 0.35], lanes: ['checked', 0.02], night: ['cost', 0.8] };
+const FLIGHT = { hero: ['hero', 0], entrance: ['entrance', 0], empty: ['empty', 0.12], phase1: ['phase1', 0.1], phase3: ['phase3', 0.1], phase2: ['phase2', 0.1], earnings: ['earns', 0.35], lanes: ['checked', 0.02], night: ['cost', 0.8] };
 const SIZES = [['', 1920, 1080], ['-tall', 900, 1948]];
 const chart = want('flight-chart');
 if (chart || SIZES.some(([tail]) => Object.keys(FLIGHT).some((n) => want(`flight-${n}${tail}`)))) {
@@ -54,14 +54,19 @@ if (chart || SIZES.some(([tail]) => Object.keys(FLIGHT).some((n) => want(`flight
     for (const n of names) { await stand(page, ...FLIGHT[n]); await save(page, `flight-${n}${tail}`, 82); }
     await page.close();
   }
-  if (chart) { // straight down with the lanes measured, for the door to the research page
+  if (chart) { // straight down on the lanes, for the door to the research page: it shows small, so only the widths, large
     const page = await open(1500, 1200);
-    await stand(page, 'checked', 0.4, 14);
+    await stand(page, 'checked', 0, 14);
     await page.evaluate(() => {
-      const w = berthFlight.world, c = w.camera;
+      const w = berthFlight.world, c = w.camera, { lenses } = w.modules, g = w.scene.getObjectByName('lens-fairways');
       c.clearViewOffset(); c.fov = 34; c.aspect = 1.25; c.updateProjectionMatrix();
-      c.position.set(405, 1420, 352); c.up.set(0, 0, -1); c.lookAt(405, 0, 352);
-      w.step(0.03); w.scene.traverse((o) => { if (o.isSprite && o.renderOrder === 41) o.scale.multiplyScalar(2.05); }); w.render(); w.stop();
+      c.position.set(437, 1225, 392); c.up.set(0, 0, -1); c.lookAt(437, 0, 392);
+      const old = g.children.filter((o) => o.isSprite);
+      g.remove(...old, ...g.children.filter((o) => o.geometry?.type === 'RingGeometry'));
+      const wide = [...w.layout.fairways.map((f) => f.width), Math.round(w.layout.breakwater.entrance.width)];
+      wide.forEach((ft, i) => { const { x, y, z } = old[i].position, last = i === wide.length - 1; lenses.label(g, last ? x - 110 : x, y, z, [`${ft} ft`], last ? '#4fd696' : '#ffc05a', 25).userData.slides = true; });
+      g.userData.labels = null; lenses.keepOut.length = 0;
+      w.step(0.03); w.render(); w.stop();
     });
     await save(page, 'flight-chart', 84);
   }

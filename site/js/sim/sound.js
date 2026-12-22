@@ -7,7 +7,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const LEVEL = 0.55;
 
 export function createSound(world, modes) {
-  let ac = null, bus = null, n = null, timer = 0, playing = false, sleep = 0;
+  let ac = null, bus = null, n = null, timer = 0, wanted = false, playing = false, sleep = 0;
   let steps = 0, touches = 0, next = { lap: 0, tap: 0, gull: 0 }, breeze = 0.5;
 
   /** Looping noise with the ends blended, so there is no click where it joins. */
@@ -120,9 +120,10 @@ export function createSound(world, modes) {
     get context() { return ac; },
     /** Call from a click or a key press. Resolves true once it is running. */
     async on() {
-      clearTimeout(sleep);
+      clearTimeout(sleep); wanted = true;
       if (!ac) build();
-      await ac.resume();
+      await ac.resume(); // waits for as long as the browser refuses
+      if (!wanted) return false;
       playing = true; steps = modes.walk?.steps || 0;
       bus.gain.cancelScheduledValues(ac.currentTime); bus.gain.setTargetAtTime(LEVEL, ac.currentTime, 0.7);
       clearInterval(timer); timer = setInterval(tick, 60);
@@ -130,12 +131,12 @@ export function createSound(world, modes) {
       return ac.state === 'running';
     },
     async off() {
-      playing = false; clearInterval(timer); document.removeEventListener('visibilitychange', hide);
+      wanted = playing = false; clearInterval(timer); document.removeEventListener('visibilitychange', hide);
       if (!ac) return;
       bus.gain.cancelScheduledValues(ac.currentTime); bus.gain.setTargetAtTime(0, ac.currentTime, 0.12);
       clearTimeout(sleep); sleep = setTimeout(() => { if (!playing) ac.suspend(); }, 700);
     },
     /** Stop for good and let go of the audio device. */
-    dispose() { playing = false; clearInterval(timer); clearTimeout(sleep); document.removeEventListener('visibilitychange', hide); ac?.close(); ac = null; },
+    dispose() { wanted = playing = false; clearInterval(timer); clearTimeout(sleep); document.removeEventListener('visibilitychange', hide); ac?.close(); ac = null; },
   };
 }

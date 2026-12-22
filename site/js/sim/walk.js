@@ -47,7 +47,7 @@ export function createWalk(rig) {
   const me = { x: 0, z: 0, yaw: 0, pitch: 0, eye: 0 }; // yaw: 0 faces the shore (north), clockwise
   const go = { yaw: 0, pitch: 0 };
   const vel = { x: 0, z: 0 };
-  let floor = null, hurry = 0, gait = 0, steps = 0, moving = 0, path = null, stuck = 0, nudge = 0, place = '', wait = 0, near = null, hop = null;
+  let floor = null, hurry = 0, gait = 0, steps = 0, moving = 0, path = null, stuck = 0, nudge = 0, place = '', wait = 0, near = null, hop = null, been = false;
   const mo = {}, e = new THREE.Euler(0, 0, 0, 'YXZ');
 
   const START = { x: pier.B.x - 5, z: -24, heading: Math.PI - 0.16 };
@@ -71,7 +71,7 @@ export function createWalk(rig) {
     if (inRect(L.terrace, 1)) return 'Restaurant terrace';
     if (inRect(L.promenade, 2)) return layout.piers.some((p) => p.phase <= state.phase && Math.abs(me.x - p.x) < 14) ? `Promenade, Pier ${layout.piers.find((p) => Math.abs(me.x - p.x) < 14).id} gate` : 'Promenade';
     if (inRect(L.lane)) return 'Forklift lane';
-    if (inRect(L.yard, 2)) return 'Service yard';
+    if (inRect(L.yard, 2) && L.yard.phase <= state.phase) return 'Service yard';
     if (inRect(L.stack, 26) && state.phase >= 2) return 'Dry stack';
     if (inRect(L.parking, 2)) return 'Car park';
     if (inRect(L.lawn) && state.phase >= 2) return 'Events lawn';
@@ -94,7 +94,7 @@ export function createWalk(rig) {
     ['clubhouse', 22, () => Math.min(rectD(L.clubhouse), rectD(L.terrace) + 6)],
     ['parking', 6, () => rectD(L.parking)],
     ['stack', 26, () => rectD(L.stack), 2],
-    ['yard', 6, () => rectD(L.yard)],
+    ['yard', 6, () => rectD(L.yard), L.yard.phase],
   ];
   function lookNear() {
     let best = null, score = 1;
@@ -179,23 +179,22 @@ export function createWalk(rig) {
       const n = nearest(x, z) || START;
       me.x = n.x; me.z = n.z; floor = floorAt(me.x, me.z); path = null; vel.x = vel.z = 0; hop = null;
       if (heading === undefined) heading = x === START.x && z === START.z ? START.heading : outlook(n);
-      me.yaw = go.yaw = heading; me.pitch = go.pitch = -0.05; me.eye = floor ? floor.y : 4; place = ''; wait = 0; near = null;
+      me.yaw = go.yaw = heading; me.pitch = go.pitch = -0.05; me.eye = floor ? floor.y : 4; place = ''; wait = 0; been = true;
+      if (near) { near = null; rig.emit('near', { id: null }); }
     },
-    leave() { path = null; if (near) { near = null; rig.emit('near', { id: null }); } api.unlock(); },
-    drag(dx, dy, how) {
+    leave() { path = null; if (near) { near = null; rig.emit('near', { id: null }); } },
+    /** Where the visitor last stood, to come back to. */
+    get last() { return been && api.canStand(me.x, me.z, 30) ? { x: me.x, z: me.z, heading: me.yaw } : null; },
+    drag(dx, dy) {
       const k = 1 / rig.size.h;
-      if (how.locked) { go.yaw += dx * 0.0023; go.pitch -= dy * 0.0021; } else { go.yaw -= dx * k * 2.7; go.pitch += dy * k * 1.9; }
+      go.yaw -= dx * k * 2.7; go.pitch += dy * k * 1.9;
       go.pitch = clamp(go.pitch, -1.25, 1.15);
     },
     wheel(dy) { nudge = clamp(nudge - dy * 0.012, -9, 9); path = null; },
-    pinch(scale, dx, dy) { api.drag(dx, dy, {}); },
+    pinch(scale, dx, dy) { api.drag(dx, dy); },
     /** Walk to a point on the floor by the walks and gates. */
     walkTo(x, z) { path = routeTo(x, z); stuck = 0; return !!path; },
     get route() { return path; },
-    lockPointer() {
-      try { const p = rig.canvas.requestPointerLock?.(); p?.catch?.(() => rig.emit('pointer', { locked: false, refused: true })); return true; } catch { return false; }
-    },
-    unlock() { if (document.pointerLockElement === rig.canvas) document.exitPointerLock?.(); },
     update(dt) {
       const k = rig.keys, stick = rig.stick;
       // turning on the keyboard: Q and E, and the left and right arrows
@@ -247,8 +246,7 @@ export function createWalk(rig) {
       if (n && went < want * 0.5) { const q = went / Math.max(want, 1e-6); vel.x *= lerp(0.6, 1, q); vel.z *= lerp(0.6, 1, q); }
       if (path) { stuck = went < want * 0.25 ? stuck + dt : 0; if (stuck > 1.1) path = null; }
 
-      const look = document.pointerLockElement === rig.canvas ? 30 : 16;
-      me.yaw += turn(me.yaw, go.yaw) * (1 - Math.exp(-dt * look)); me.pitch = damp(me.pitch, go.pitch, look, dt);
+      me.yaw += turn(me.yaw, go.yaw) * (1 - Math.exp(-dt * 16)); me.pitch = damp(me.pitch, go.pitch, 16, dt);
       if (floor) me.eye = damp(me.eye, floor.y, 18, dt);
       const pitchOf = 2.55 + Math.min(moving, 9) * 0.09, before = gait; // ft per step
       gait += went / pitchOf; if (Math.floor(gait) !== Math.floor(before) && moving > 1) steps++;

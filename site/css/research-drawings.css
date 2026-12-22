@@ -333,7 +333,7 @@
 .rd-lineup { width: 100%; background: var(--basin); border-radius: 4px; overflow: hidden; }
 .rd-line-box { min-height: 300px; }
 .rd-lineup .walk2, .rd-flexs .walk2, .rd-lineup .fing, .rd-flexs .fing { fill: var(--text); }
-.rd-lineup .fp { fill: rgba(47, 169, 196, .5); }
+.rd-lineup .fp { fill: rgba(47, 169, 196, .2); }
 .rd-lineup .lanehalf { fill: rgba(143, 219, 232, .16); }
 .rd-lineup .slot2 { fill: rgba(7, 29, 34, .38); stroke: var(--shoal); stroke-width: 2; }
 .rd-mix .boat2 { fill: #dff3f5; } .rd-mix .cab { fill: #4d92a3; }

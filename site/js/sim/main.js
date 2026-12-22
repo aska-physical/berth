@@ -20,7 +20,13 @@ function sorry(plan, why) {
   img.addEventListener('error', () => img.closest('figure').remove());
 }
 
-const hasWebGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
+const hasWebGL = () => {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    gl?.getExtension('WEBGL_lose_context')?.loseContext(); // this one was only to ask
+    return !!gl;
+  } catch { return false; }
+};
 
 /** @param {object} [keep] what to go back to when the picture is rebuilt at another quality */
 async function boot(keep) {

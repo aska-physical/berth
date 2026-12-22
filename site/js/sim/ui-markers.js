@@ -5,6 +5,7 @@
 import { STATIONS } from '../model/stations.js';
 import { flag } from '../shared/ui.js';
 import { el, esc } from './ui-kit.js';
+import { opensIn } from './orbit.js';
 
 const RISE = [18, 52, 86]; // stem lengths in px: low, middle, high
 // A lens puts its own labels on these parts, so their tags step aside
@@ -20,7 +21,7 @@ export function createMarkers(host, { world, modes, onPick }) {
     node.addEventListener('click', (e) => onPick(s.id, e.detail === 0));
     node.style.zIndex = 3;
     host.append(node);
-    return { s, node, w: 0, h: 0, level: 0, wait: 0, shown: false };
+    return { s, node, phase: opensIn(world.layout, s.id), w: 0, h: 0, level: 0, wait: 0, shown: false };
   });
   let blocked = []; // screen rectangles covered by panels
   let selected = null;
@@ -56,8 +57,7 @@ export function createMarkers(host, { world, modes, onPick }) {
         const a = m.s.anchor;
         const y = a.y + (m.s.water ? wet : 0);
         const d = Math.hypot(a.x - cam.x, a.z - cam.z, y - cam.y);
-        const phase = m.s.id === 'pierD' || m.s.id === 'stack' ? 2 : 1;
-        if (d > far || d < 22 || world.state.phase < phase || (mode === 'tour' && m.s.id !== tourAt) || (mode === 'orbit' && UNDER[world.state.lens]?.includes(m.s.id))) { show(m, false); continue; }
+        if (d > far || d < 22 || world.state.phase < m.phase || (mode === 'tour' && m.s.id !== tourAt) || (mode === 'orbit' && UNDER[world.state.lens]?.includes(m.s.id))) { show(m, false); continue; }
         v.set(a.x, y, a.z).project(world.camera);
         const x = (v.x * 0.5 + 0.5) * W, sy = (-v.y * 0.5 + 0.5) * H;
         if (v.z > 1 || x < m.w / 2 + 4 || x > W - m.w / 2 - 4 || sy < 40 || sy > H - 40) { show(m, false); continue; }

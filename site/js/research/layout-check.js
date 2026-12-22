@@ -1,8 +1,8 @@
 // The layout check as something to work with: change the lane rule or the tide,
 // and the 19 checks, the basin, the breakwater and the cost are run again.
 
-import { buildLayout, LAYOUT } from '../model/layout.js';
-import { BAND, DOCK, ASSUMED, CALC_DEFAULTS } from '../model/reference.js';
+import { buildLayout, turningRoom, LAYOUT } from '../model/layout.js';
+import { DOCK, ASSUMED, CALC_DEFAULTS } from '../model/reference.js';
 import { runChecks, tally, STATUS, gangwayTideLimit } from '../model/checks.js';
 import { estimate } from '../model/sizer.js';
 import { moneyShort } from '../model/finance.js';
@@ -14,6 +14,8 @@ const RULES = [1.5, 1.75, 2];
 const cache = new Map();
 const layoutFor = (f) => { if (!cache.has(f)) cache.set(f, f === LAYOUT.factor ? LAYOUT : buildLayout({ fairwayFactor: f })); return cache.get(f); };
 const WIDEST = layoutFor(2).bounds.x1;
+const spots = new Map(); // slow to find, and wanted again at every hover
+const tightest = (L) => { if (!spots.has(L)) spots.set(L, turningRoom(L).reduce((a, b) => (b.width < a.width ? b : a))); return spots.get(L); };
 
 /** What each check lights on the small plan, and the words for it. */
 function lights(L) {
@@ -26,10 +28,10 @@ function lights(L) {
   const hl = (d, c = '') => `<path class="hl ${c}" d="${d}"/>`;
   const gang = L.piers.map((p) => rectPath(p.x - 5, 0, p.x + 5, p.z0)).join('');
   const water = hl(polyPath(L.basin));
-  const turnZ = A.z1 + DOCK.tHead + BAND.s60.width + L.turning / 2;
+  const turn = tightest(L);
   return {
     fairways: [hl(L.fairways.map((f) => rectPath(f.x0, f.z0, f.x1, f.z1)).join('')), 'The five lanes beside and between the piers.'],
-    turning: [hl(dot(A.x, turnZ, L.turning / 2)), 'The tightest spot: past the end of Pier A.'],
+    turning: [hl(dot(turn.x, turn.z, turn.width / 2)), `The tightest spot: off the end of Pier ${turn.pier}.`],
     entrance: [hl(dimArrow(E.a.x, E.a.z, E.b.x, E.b.z, 40), 'line'), 'The one gap in the breakwater.'],
     fuel: [hl(rectPath(u.x - 14, u.z0, u.x + 14, u.z1)) + hl(dimArrow(land.terrace.x1, land.terrace.z1, u.x - 14, u.z0, 34), 'line'), 'From the restaurant terrace to the fuel dock.'],
     widths: [hl(berth(L.berths.filter((b) => b.band === 's30' || b.band === 's35')), 'solid'), 'The 130 smallest berths, on Piers A and B.'],
@@ -97,7 +99,6 @@ export function mountLayoutCheck(el) {
   function run() {
     layout = layoutFor(st.factor);
     checks = runChecks({ layout, tideRange: st.tide });
-    checks.find((c) => c.id === 'fairways').value = `${st.factor} × longest boat`; // the model rounds 1.75 to 1.8
     const cost = estimate({ layout }).total, lb = LAYOUT.breakwater.length, bl = layout.breakwater.length;
     const acres = (l) => l.basinArea / 43560;
     const diff = (d, f) => (Math.abs(d) < 1e-6 ? 'as drawn' : `${d > 0 ? '+' : '−'}${f(Math.abs(d))} against the drawing`);
@@ -157,8 +158,13 @@ export function mountLayoutCheck(el) {
   });
   part('group').addEventListener('change', (e) => { st.group = e.target.value; renderTally(); renderList(); });
   const tide = el.querySelector(`#${id}-t`);
-  trackFill(tide);
-  tide.addEventListener('input', () => { st.tide = +tide.value; st.hot = 'gangway'; tide.setAttribute('aria-valuetext', `${r1(st.tide)} ft`); run(); });
+  const sayTide = () => tide.setAttribute('aria-valuetext', `${r1(st.tide)} ft`);
+  trackFill(tide); sayTide();
+  tide.addEventListener('input', () => { st.tide = +tide.value; st.hot = 'gangway'; sayTide(); run(); });
+
+  // On paper every check shows its advice, not only the open one
+  addEventListener('beforeprint', () => list.querySelectorAll('.rd-more').forEach((box) => { box.innerHTML = more(checks.find((c) => c.id === box.parentElement.dataset.check)); box.hidden = false; }));
+  addEventListener('afterprint', renderList);
 
   // Links elsewhere on the page can open a check: <a href="#check-fire">
   const openFrom = (hash) => {
