@@ -48,7 +48,7 @@ export function pickQuality() {
   return small || cores <= 4 ? 'low' : 'high';
 }
 
-export async function createWorld({ canvas, quality, state: init = {}, layout = LAYOUT, modules = MODULES, onProgress = () => {}, width, height } = {}) {
+export async function createWorld({ canvas, quality, state: init = {}, layout = LAYOUT, modules = MODULES, onProgress = () => {}, width, height, adapt = true } = {}) {
   quality = quality || pickQuality();
   const high = quality === 'high';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !high, powerPreference: 'high-performance' });
@@ -128,6 +128,7 @@ export async function createWorld({ canvas, quality, state: init = {}, layout = 
   let rung = 0, slowRuns = 0;
   const times = [];
   function pace(ms) {
+    if (!adapt) return; // the visitor asked for this picture by hand
     if (ms > 1500) { times.length = 0; return; } // the tab was away
     times.push(ms);
     if (times.length < 6 || times.reduce((a, b) => a + b, 0) < 1200) return;

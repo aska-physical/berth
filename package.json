@@ -9,6 +9,7 @@
     "docs": "node tools/build-docs.mjs",
     "downloads": "node tools/build-downloads.mjs",
     "check": "node tools/check-site.mjs",
+    "pictures": "node tools/render-pictures.mjs",
     "sync": "node tools/sync-text.mjs --write"
   }
 }

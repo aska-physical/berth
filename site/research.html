@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en" data-view="plain">
+<head>
+<meta charset="utf-8">
+<title>Berth research</title>
+<meta name="claude:search" content="Berth is a concept for an efficient, repeatable marina, and this page holds its research: the idea, plan, floating docks, boat sizes, running plan, phases, proposal and build cost. Move the sliders in the investor calculator, tap the plan, slide the tide, run the layout check and search every published source. A switch changes plain words to engineering detail. Dark sea-green water bands and chart-buff land bands, like a nautical chart.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The idea, plan, specification, proposal, calculator, build cost, layout check and evidence behind Berth, a concept for an efficient marina.">
+<meta name="theme-color" content="#071d22">
+<link rel="icon" href="assets/mark.svg">
+<link rel="preload" href="fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/research.css">
+<link rel="stylesheet" href="css/research-drawings.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M3 1h6v30H3zM9 1h20v4H9zM9 14h20v4H9zM9 27h20v4H9z"/><path fill="var(--magenta)" d="M12 7.5h11.5l4.5 2-4.5 2H12z"/></svg> Berth</a>
+<nav class="site-nav" aria-label="Pages"><a href="simulation.html">Simulation</a><a href="research.html" aria-current="page">Research</a></nav></div></header>
+
+<div class="secnav"><div class="wrap">
+  <nav class="secnav-list" aria-label="Sections of this page">
+    <a href="#idea">Idea</a><a href="#plan">Plan</a><a href="#dock">Dock</a><a href="#mix">Boats</a><a href="#land">On land</a><a href="#running">Running it</a><a href="#phases">Phases</a><a href="#proposal">Proposal</a><a href="#cost">Cost</a><a href="#check">Check</a><a href="#proof">Proof</a><a href="#evidence">Evidence</a><a href="#downloads">Files</a>
+  </nav>
+  <div class="switch" role="group" aria-label="Level of detail"><button type="button" data-view-set="plain" aria-pressed="true">Plain</button><button type="button" data-view-set="engineering" aria-pressed="false" aria-label="Engineering"><span class="long">Engineering</span><span class="short">Eng.</span></button></div>
+</div></div>
+
+<main id="main">
+
+<!-- ───────────────────────── The idea ───────────────────────── -->
+<section id="idea" aria-labelledby="h-idea">
+  <div class="band sea-deep opening">
+    <div class="wrap">
+      <h1 id="h-idea"><span>The layout holds up.</span> <span>The money needs the right site.</span></h1>
+      <div class="opening-lead">
+        <p class="lead">Berth is a marina you can repeat: one basin, four floating piers, 240 berths, 80 more boats on racks ashore, and tenants running the restaurant and shop. We drew it to scale, checked the drawing against published guidance and priced it from public projects. This page is what came out.</p>
+        <p class="concept">Concept only. No site is fixed. Every figure on this page is a test figure.</p>
+      </div>
+    </div>
+  </div>
+  <figure class="wide-shot"><img src="assets/shots/hero.jpg" width="1920" height="1080" alt="The whole marina from the air: a curved breakwater around four piers full of boats, with the clubhouse and parking on the shore."><figcaption class="wrap">Illustration, rendered from the concept model. Not a real place.</figcaption></figure>
+  <div class="band sea-deep answers">
+    <div class="wrap three">
+      <div>
+        <h2 class="h3">What Berth is</h2>
+        <p>Boats need somewhere safe to stay, and their owners pay for it every month. Berth makes that place from one floating dock module, built many times over. Four people run it all year. It opens in phases, so the next part is built only after the last one has proved itself.</p>
+        <p>Every berth has to earn its place.</p>
+      </div>
+      <div class="found">
+        <h2 class="h3">What we found</h2>
+        <ul class="findings">
+          <li><strong>The drawing mostly works.</strong> Of <span data-v="checks">19</span> layout checks, <span data-v="pass">5</span> hold, <span data-v="tight">8</span> are tight, <span data-v="change">3</span> ask for a change and <span data-v="site">3</span> cannot be answered without a site. <a href="#check">See the checks</a></li>
+          <li><strong>The test budget does not.</strong> The pitch starts from $22m and an 8.4% return. At US prices an open coast costs about <span data-v="open.low">$36m</span> at the low end and <span data-v="open.mid">$83m</span> in the middle case. <a href="#cost">See the estimate</a></li>
+          <li><strong>Calm water closes most of the gap.</strong> Where shelter already exists and a tenant pays for the buildings, the low case comes to about <span data-v="tenant.low">$25m</span>.</li>
+          <li><strong>Small berths use water best.</strong> A 30 ft berth earns <span data-v="y.small">$9.88</span> a year for each square foot of water. The largest earns <span data-v="y.big">$5.85</span>. <a href="#mix">See the mix</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="h3">What we would do next</h2>
+        <ul class="plainlist">
+          <li>Look for water that is already calm and deep.</li>
+          <li>Count the local boats over 26 ft, and the berths they could choose instead.</li>
+          <li>Settle who pays for the restaurant building.</li>
+          <li>Add fire points, a second way off each pier and five accessible berths to the drawing.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="band sea" aria-labelledby="h-fleet">
+    <div class="wrap">
+      <h2 id="h-fleet">320 boats and 225 cars, one mark for each</h2>
+      <p class="under">Boats and cars are drawn to one scale. Solid boats and cars arrive in Phase 1, outlined ones in Phase 2. Phase 3 is outside these counts. Pink boats sit in the 12 guest berths.</p>
+      <div id="fleet" class="fleet"><ul class="fleet-text"><li><b>240</b> berths on the water</li><li><b>80</b> boats in dry stack</li><li><b>320</b> boats in all</li><li><b>225</b> car spaces</li><li><b>3</b> phases</li></ul></div>
+      <p class="concept">Concept only. No site is fixed. The calculator starts from an 8.4% return on a $22m build. Both are test figures.</p>
+    </div>
+  </div>
+
+  <div class="band land quote-band">
+    <div class="wrap">
+      <h2 class="h3">Shahid’s idea, in his words</h2>
+      <blockquote cite="https://github.com/aska-physical/dock/issues/17">
+        <p>For Dock on Aska Physical, can you come up with a very efficient, in terms of cost, operation and everything, really good marina design for the boats? Parking, staying there, with all the floating docks, restaurants, whatever you need for a good marina which can be very useful and attractive for investors. Make a very efficient design with drawings, pictures and whatever you need. I need a complete, extensive, detailed one.</p>
+        <footer>Shahid, civil engineer. <a href="https://github.com/aska-physical/dock/issues/17">The request that started the project</a></footer>
+      </blockquote>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── Master plan ───────────────────────── -->
+<section id="plan" class="band sea" aria-labelledby="h-plan">
+  <div class="wrap">
+    <div class="intro"><h2 id="h-plan">Master plan: one basin, four piers, one way in</h2>
+      <p class="lead">Tap a part of the plan to see what it does. The drawing, the 3D marina and the calculations all read the same numbers, so they cannot disagree.</p></div>
+    <div id="plan-drawing" class="drawing drawing-plan">
+      <dl class="fallback">
+        <dt class="wet">Entrance and breakwater</dt><dd>One marked way in and out. The curved breakwater takes the force out of the waves.</dd>
+        <dt class="wet">Piers A, B, C and D</dt><dd>70, 70, 48 and 52 berths. Small boats on A, guests on B, the largest boats on D.</dd>
+        <dt class="wet">Fuel and pump-out</dt><dd>At the far end from the restaurant and near the entrance, with its own strip of water for the queue.</dd>
+        <dt>Clubhouse and restaurant</dt><dd>12,000 sq ft in the middle, where every walk goes past, with a 2,500 sq ft shop beside it.</dd>
+        <dt>Parking</dt><dd>225 spaces behind the clubhouse, so the water’s edge belongs to people on foot.</dd>
+        <dt>Dry stack</dt><dd>80 boats on racks behind the cars, with a forklift lane straight to the water.</dd>
+        <dt>Service yard</dt><dd>Lift, wash pad and repair bays, kept in one place at the working end.</dd>
+      </dl>
+    </div>
+    <p class="concept">Concept only. No site is fixed. Dimensions are a reference pattern to test.</p>
+    <div class="why">
+      <div><h3 class="wet">One entrance</h3><p>One gap is easier to light, sign, watch and keep safe than several.</p></div>
+      <div><h3 class="wet">Repeated piers</h3><p>The same parts four times. Piers A and B open first. C and D follow when demand is proved.</p></div>
+      <div><h3>People in the middle</h3><p>Restaurant, shop and office face the water, so everyone walks past the tenants who pay rent.</p></div>
+      <div><h3>Work at one end</h3><p>Fuel, forklift, lift and repairs share the far end, away from food and people on foot.</p></div>
+    </div>
+    <div class="eng note"><h3>Assumptions behind the drawing</h3><p>Fairways are 1.5 times the longest boat on either side. The design boat is 60 ft, because the concept’s top size has no upper limit. The drawing also assumes a 4 ft tide, 10 ft of water at low tide, an 80 ft gangway, a quay 4 ft above high water, and a breakwater crest 8 ft above high water with slopes of 1.5 to 1. None of these has been checked against a site.</p></div>
+    <p class="go"><a class="btn" href="simulation.html">Walk it in 3D</a></p>
+  </div>
+</section>
+
+<!-- ───────────────────────── The dock ───────────────────────── -->
+<section id="dock" class="band sea-deep" aria-labelledby="h-dock">
+  <div class="wrap">
+    <div class="intro"><h2 id="h-dock">The dock floats, so the step aboard stays the same</h2>
+      <p class="lead">Slide the tide. The dock and the boats rise together, the gangway changes angle, and the piles hold everything in place sideways without carrying any weight.</p></div>
+    <div id="dock-drawing" class="drawing drawing-dock">
+      <dl class="fallback">
+        <dt>Main walk</dt><dd>8 ft wide, with a covered trench for power, water, light and data.</dd>
+        <dt>Fingers</dt><dd>4 to 5 ft wide, one on at least one side of every boat.</dd>
+        <dt>Deck</dt><dd>18 to 24 in above the water at any tide.</dd>
+        <dt>Pedestal</dt><dd>One for each boat, with its own meter.</dd>
+        <dt>Piles</dt><dd>Guides only. They keep the dock from drifting.</dd>
+        <dt>Safety</dt><dd>Edge lights along the walks, life rings and fire points.</dd>
+      </dl>
+    </div>
+    <p class="concept">Concept only. No site is fixed. The tide range is a test figure.</p>
+  </div>
+  <figure class="wrap split-shot">
+    <img src="assets/shots/dock.jpg" width="1920" height="1080" loading="lazy" alt="Standing on a floating pier: a wide walk, narrower fingers between the boats, and a metered pedestal at each berth.">
+    <figcaption>Illustration, rendered from the concept model. Not a real place.</figcaption>
+    <div class="beside">
+      <h3>One module, made many times</h3>
+      <p>Repetition is where the cost comes down. One module means one spares list, one inspection routine, and parts that swap out in sections.</p>
+      <p>Every boat has its own meter, so owners pay for what they use and a fault shows up as an odd reading.</p>
+      <div class="eng">
+        <p>A US electrical code lets the supply be sized for about 30% of the total pedestal rating on large marinas, because boats rarely draw full power together (<a href="#ev-nec-shore-power-demand">source</a>). Each outlet should trip at 30 mA of leakage, and each feeder at 100 mA (<a href="#ev-gfpe-30-100-ma">source</a>).</p>
+        <p>Guide piles should stand at least 4 ft above the deck at design high water (<a href="#ev-guide-pile-cutoff">source</a>). Spacing and embedment need a soil report.</p>
+        <p>Published dock prices run from $165 a square foot for an aluminium frame to $300 for heavy timber floats in Alaska (<a href="#ev-st-pete-aluminium-floating-dock-165-sf">source</a>, <a href="#ev-juneau-floating-dock-300-sf">source</a>).</p>
+      </div>
+    </div>
+  </figure>
+</section>
+
+<!-- ───────────────────────── Boat sizes ───────────────────────── -->
+<section id="mix" class="band sea" aria-labelledby="h-mix">
+  <div class="wrap">
+    <div class="intro"><h2 id="h-mix">Small berths earn the most from water, big ones the most from dock</h2>
+      <p class="lead">If rent is charged by the foot of boat, a berth up to 30 ft earns <span data-v="y.small">$9.88</span> a year for each square foot of water it uses, and the largest earns <span data-v="y.big">$5.85</span>. For each foot of pier the order turns round: <span data-v="d.small">$558</span> against <span data-v="d.big">$638</span>. So a site short of water should lean to small boats, and a site short of dock should lean to big ones.</p></div>
+    <div id="mix-drawing" class="drawing drawing-mix">
+      <div class="scroll"><table class="fallback">
+        <thead><tr><th scope="col">Boat length</th><th scope="col" class="n">Berths</th><th scope="col" class="n">Berth width</th></tr></thead>
+        <tbody><tr><th scope="row">Up to 30 ft</th><td class="n">60</td><td class="n">12 ft</td></tr><tr><th scope="row">31 to 35 ft</th><td class="n">70</td><td class="n">14 ft</td></tr><tr><th scope="row">36 to 40 ft</th><td class="n">55</td><td class="n">16 ft</td></tr><tr><th scope="row">41 to 50 ft</th><td class="n">35</td><td class="n">18 ft</td></tr><tr><th scope="row">51 ft and over</th><td class="n">20</td><td class="n">22 ft</td></tr><tr><th scope="row">Total</th><td class="n">240</td><td class="n"></td></tr></tbody>
+      </table></div>
+    </div>
+    <p class="concept">Concept only. No site is fixed. Earnings share out the $850 test rent by boat length.</p>
+    <div class="why two">
+      <div><h3 class="wet">12 guest berths</h3><p>For visiting boats, closest to the restaurant. They are counted inside the 240.</p></div>
+      <div><h3 class="wet">20 flex fingers</h3><p>Pull one out and two small berths become one wide one. Wide, not long: it suits a catamaran, not a bigger yacht.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── On land ───────────────────────── -->
+<section id="land" class="land band" aria-labelledby="h-land">
+  <div class="wrap">
+    <div class="intro"><h2 id="h-land">On land, tenants pay rent and bring their own staff</h2>
+      <p class="lead">The marina team looks after water, docks and ground. The restaurant, the shop and the repair bays are leased, so their wages are not the marina’s problem in a quiet winter.</p></div>
+  </div>
+  <figure class="wrap split-shot flip">
+    <img src="assets/shots/restaurant.jpg" width="1920" height="1080" loading="lazy" alt="The clubhouse and restaurant terrace on the promenade, looking out over the piers.">
+    <figcaption>Illustration, rendered from the concept model. Not a real place.</figcaption>
+    <div class="beside">
+      <h3>The restaurant pays rent, plus a share of its sales</h3>
+      <p>About 140 seats inside and 80 on the terrace. When it has a good year, the marina does too. When it has a bad one, the tenant carries the staff.</p>
+      <p>Leasing is the right call. At the largest US marina owner, service, retail and dining brought in more than half of the money in 2024 but only about a tenth of the profit (<a href="#ev-income-mix-safe-harbor-2024">source</a>).</p>
+      <p class="eng">At Fisherman’s Wharf in San Francisco, restaurant tenants typically pay 6 to 8% of sales (<a href="#ev-restaurant-percentage-rent-2024">source</a>). New waterfront restaurant buildings in Everett, Washington cost about $840 a square foot before fit-out (<a href="#ev-everett-restaurant-buildings-15m">source</a>). Who pays for building and fit-out is still open.</p>
+    </div>
+  </figure>
+  <div class="wrap">
+    <h3 class="fig-title">Who runs each part, and how it earns</h3>
+    <table class="stack-table" role="table">
+      <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Part</th><th role="columnheader" scope="col">What is there</th><th role="columnheader" scope="col">Who runs it</th><th role="columnheader" scope="col">How it earns</th></tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row"><th role="rowheader" scope="row">Clubhouse and restaurant</th><td role="cell" data-l="There">12,000 sq ft, 140 seats inside, 80 outside</td><td role="cell" data-l="Run by">Tenant</td><td role="cell" data-l="Earns">Rent and a share of sales</td></tr>
+        <tr role="row"><th role="rowheader" scope="row">Boat shop</th><td role="cell" data-l="There">2,500 sq ft of chandlery and everyday boating goods</td><td role="cell" data-l="Run by">Tenant</td><td role="cell" data-l="Earns">Rent</td></tr>
+        <tr role="row"><th role="rowheader" scope="row">Showers, toilets and laundry</th><td role="cell" data-l="There">In the clubhouse, sharing its walls, roof and pipes</td><td role="cell" data-l="Run by">Marina team, or a tenant duty to agree</td><td role="cell" data-l="Earns">Part of the berth rent</td></tr>
+        <tr role="row"><th role="rowheader" scope="row">Marina office</th><td role="cell" data-l="There">In the clubhouse, next to the shop</td><td role="cell" data-l="Run by">Marina team</td><td role="cell" data-l="Earns">Bookings, permits and rent</td></tr>
+        <tr role="row"><th role="rowheader" scope="row">Events lawn</th><td role="cell" data-l="There">Open grass beside the clubhouse, no new buildings</td><td role="cell" data-l="Run by">Marina team</td><td role="cell" data-l="Earns">Hire for gatherings</td></tr>
+        <tr role="row"><th role="rowheader" scope="row">Parking</th><td role="cell" data-l="There">225 spaces behind the clubhouse</td><td role="cell" data-l="Run by">Marina team</td><td role="cell" data-l="Earns">Permits, visitor fees, car charging</td></tr>
+        <tr role="row"><th role="rowheader" scope="row">Dry stack</th><td role="cell" data-l="There">80 boats on racks, one forklift</td><td role="cell" data-l="Run by">Marina team</td><td role="cell" data-l="Earns">Monthly rent, launches included or charged</td></tr>
+        <tr role="row"><th role="rowheader" scope="row">Service yard</th><td role="cell" data-l="There">Boat lift, wash pad with an oil trap, repair bays</td><td role="cell" data-l="Run by">Trades rent the bays</td><td role="cell" data-l="Earns">Bay rent and lift fees</td></tr>
+      </tbody>
+    </table>
+    <div class="cars">
+      <div><h3>Parking is tight on a summer Saturday</h3>
+        <p>Boats and staff need about <span data-v="cars.need">165</span> spaces. That leaves <span data-v="cars.left">60</span> for 220 restaurant seats, the shop and events. Fine on a weekday.</p>
+        <p class="eng">Rule used: 0.6 of a space for each berth on the water, 0.2 for each dry-stack boat, 0.5 for each member of staff (<a href="#ev-parking-california-0-60">California</a>, <a href="#ev-parking-nsw-wet-dry">New South Wales</a>). Ten staff assumed.</p></div>
+      <figure><div id="cars-split" class="cars-split"></div><figcaption class="key"><span><i class="need"></i><span data-v="cars.need">165</span> for boats and staff</span><span><i class="spare"></i><span data-v="cars.left">60</span> for everyone else</span></figcaption></figure>
+    </div>
+  </div>
+  <figure class="wrap split-shot">
+    <img src="assets/shots/stack.jpg" width="1920" height="1080" loading="lazy" alt="Boats racked four high under one curved roof, with the marine forklift on the lane beside them.">
+    <figcaption>Illustration, rendered from the concept model. Not a real place.</figcaption>
+    <div class="beside">
+      <h3>Phone ahead and your boat is in the water</h3>
+      <ol class="flow-list"><li>The owner books a launch by phone.</li><li>The forklift lifts the boat off its rack.</li><li>It drives down its own lane, which never crosses the promenade.</li><li>The boat goes in at the quay, ready to leave.</li></ol>
+      <p>Dry stack costs less per boat than a berth, keeps the hull clean and earns from land that cannot hold water. It also fills more slowly, so it waits for Phase 2.</p>
+      <p class="eng">One US port charges $568.83 a month in season and $426.62 out of season for a 28 to 32 ft boat (<a href="#ev-dry-stack-rent-edmonds-2026">source</a>) and reported its racks 72% full (<a href="#ev-dry-stack-occupancy-edmonds-2026">source</a>). At those figures 80 racks bring in about $340,000 a year. UK dry stacks were 63.6% full in 2025 (<a href="#ev-occupancy-uk-berth-type-2025">source</a>).</p>
+    </div>
+  </figure>
+  <div class="wrap"><p class="concept">Concept only. No site is fixed. Sizes, seats and fees are test figures.</p></div>
+</section>
+
+<!-- ───────────────────────── Running it ───────────────────────── -->
+<section id="running" class="land band seam" aria-labelledby="h-running">
+  <div class="wrap">
+    <div class="intro"><h2 id="h-running">Four people run it all year, and dock hands join for the season</h2>
+      <p class="lead">Everything that can be booked, paid or measured without a person is. The team’s time goes on the docks, the guests and the maintenance.</p></div>
+
+    <h3 class="fig-title">A year at Berth</h3>
+    <div class="year" role="table" aria-label="Who works when, through one year">
+      <div class="yr head" role="row"><span role="columnheader">Who</span><span class="track" role="presentation"><b role="columnheader">Before the season</b><b role="columnheader">The season</b><b role="columnheader">Winter</b></span></div>
+      <div class="yr" role="row"><span class="who" role="rowheader"><svg class="man" viewBox="0 0 20 24" aria-hidden="true"><circle cx="10" cy="6" r="5"/><path d="M1 24c0-7 3.5-11 9-11s9 4 9 11z"/></svg><b>Manager</b></span><span class="track" role="cell"><i class="all">Money, tenants, safety, permits, investor reports</i></span></div>
+      <div class="yr" role="row"><span class="who" role="rowheader"><svg class="man" viewBox="0 0 20 24" aria-hidden="true"><circle cx="10" cy="6" r="5"/><path d="M1 24c0-7 3.5-11 9-11s9 4 9 11z"/></svg><b>Office and bookings</b></span><span class="track" role="cell"><i class="all">Berth bookings, payments, guest boats, owners’ questions</i></span></div>
+      <div class="yr" role="row"><span class="who" role="rowheader"><svg class="man" viewBox="0 0 20 24" aria-hidden="true"><circle cx="10" cy="6" r="5"/><path d="M1 24c0-7 3.5-11 9-11s9 4 9 11z"/></svg><svg class="man" viewBox="0 0 20 24" aria-hidden="true"><circle cx="10" cy="6" r="5"/><path d="M1 24c0-7 3.5-11 9-11s9 4 9 11z"/></svg><b>Maintenance, two people</b></span><span class="track" role="cell"><i class="all">Docks, services, grounds, small repairs, meter readings</i></span></div>
+      <div class="yr" role="row"><span class="who" role="rowheader"><svg class="man" viewBox="0 0 20 24" aria-hidden="true"><circle cx="10" cy="6" r="5"/><path d="M1 24c0-7 3.5-11 9-11s9 4 9 11z"/></svg><svg class="man" viewBox="0 0 20 24" aria-hidden="true"><circle cx="10" cy="6" r="5"/><path d="M1 24c0-7 3.5-11 9-11s9 4 9 11z"/></svg><svg class="man" viewBox="0 0 20 24" aria-hidden="true"><circle cx="10" cy="6" r="5"/><path d="M1 24c0-7 3.5-11 9-11s9 4 9 11z"/></svg><svg class="man" viewBox="0 0 20 24" aria-hidden="true"><circle cx="10" cy="6" r="5"/><path d="M1 24c0-7 3.5-11 9-11s9 4 9 11z"/></svg><svg class="man maybe" viewBox="0 0 20 24" aria-hidden="true"><circle cx="10" cy="6" r="5"/><path d="M1 24c0-7 3.5-11 9-11s9 4 9 11z"/></svg><svg class="man maybe" viewBox="0 0 20 24" aria-hidden="true"><circle cx="10" cy="6" r="5"/><path d="M1 24c0-7 3.5-11 9-11s9 4 9 11z"/></svg><b>Dock hands, four to six</b></span><span class="track" role="cell"><i class="season">Berthing help, fuel, pump-out, cleaning, events</i></span></div>
+      <div class="yr jobs" role="row"><span class="who" role="rowheader"><b>Main job of the season</b></span><span class="track" role="cell"><i class="pre">Service docks, power, water, lift and forklift</i><i class="season">Keep berths full and guests moving</i><i class="winter">Repairs booked ahead, insurance and permits renewed</i></span></div>
+      <div class="yr jobs" role="row"><span class="who" role="rowheader"><b>Where money comes from</b></span><span class="track" role="cell"><i class="pre">Rent, lifts, repair bays</i><i class="season">Rent, guests, fuel, restaurant, launches</i><i class="winter">Rent, storage, courses, hall and lawn hire</i></span></div>
+    </div>
+    <p class="caveat">This team is leaner than usual. The average Australian marina, with 188 spaces, employs 10 staff and engages 40 contractors (<a href="#ev-occupancy-staffing-australia-2025">source</a>). Treat four as a number to test.</p>
+
+    <h3 class="fig-title">Book, pay, arrive</h3>
+    <ol class="arrive">
+      <li><b>Book by phone</b><span>Berths, guest nights, dry-stack launches, lifts and parking permits.</span></li>
+      <li><b>Pay before you arrive</b><span>Or on arrival, for guests. The exact steps are still to confirm.</span></li>
+      <li><b>Open the gate</b><span>Fobs on every pier gate. Cameras at the entrance, fuel dock, parking and yard.</span></li>
+      <li><b>Plug in</b><span>A meter for each boat, for power and water.</span></li>
+      <li><b>One bill</b><span>Meter readings go out with the rent. An odd reading means a fault to fix.</span></li>
+    </ol>
+
+    <div class="rhythm">
+      <div><h3>Every day</h3><ul class="plainlist"><li>Walk the piers: gates, lights, life rings, fire points</li><li>Check fuel and pump-out</li><li>Clean showers and toilets</li><li>Meet guest boats</li><li>Take rubbish and recycling out</li></ul></div>
+      <div><h3>Every week</h3><ul class="plainlist"><li>Read the meters</li><li>Check docks, fingers and gangways</li><li>Check pile guides</li><li>Check parking permits</li><li>See each tenant</li><li>Match bookings to payments</li></ul></div>
+      <div><h3>Every year</h3><ul class="plainlist"><li>Service docks, lift and forklift before the season</li><li>Get ready for storms</li><li>Plan winter income</li><li>Renew insurance and permits</li></ul></div>
+    </div>
+    <p class="caveat">Detailed checklists do not exist yet. Writing and testing them is on the list.</p>
+
+    <div class="topics">
+      <div><h3>Maintenance</h3><p>On a schedule, before things break. The covered trench keeps power, water and data easy to reach, and flex fingers lift out for repair without closing a pier.</p><p class="eng">A repair reserve is missing from the simple calculator. One US study set aside 2% of income (<a href="#ev-reserve-allowance-reclamation-2016">source</a>), which is probably too low for floating docks. The loan section below uses 5%.</p></div>
+      <div><h3>Safety</h3><p>Edge lights on every walk. Life rings and fire points along the piers, not only at the gates. One lit, signed entrance, and no mooring in the turning water.</p><p class="eng">Yardsticks: an extinguisher every 75 ft (<a href="#ev-extinguisher-75-ft">source</a>) and a hose connection within 150 ft of any point (<a href="#ev-standpipe-150-ft">source</a>). Local fire code decides.</p></div>
+      <div><h3>Storm plan</h3><p>Tell owners early. Secure loose items, check lines and fenders, move or lift the boats at most risk, and close the fuel dock.</p><p class="eng">Tall guide piles matter most: a 382-boat marina in Virginia came through a 2003 hurricane undamaged with piles 18 ft above normal water (<a href="#ev-tall-piles-survive-surge">source</a>). In a 2026 US survey the most common insurance bills were $25,000 to $75,000 a year, and 15% of answers were above $200,000 (<a href="#ev-marina-insurance-premiums-2026">source</a>). Storm design and terms need a site.</p></div>
+      <div><h3 class="wet">Clean water</h3><p>Pump-out beside the fuel dock, nothing discharged in the basin, an oil trap under the wash pad and a spill kit where it is needed.</p><p class="eng">US guidance suggests one pump-out for every 300 to 600 boats (<a href="#ev-pumpout-300-600">source</a>). Target for the basin: 70 to 90% of the water changed each day (<a href="#ev-flushing-70-90-percent">source</a>).</p></div>
+    </div>
+    <p class="concept">Concept only. No site is fixed. Staffing and routines are a starting pattern to test against local rules and seasons.</p>
+  </div>
+</section>
+
+<!-- ───────────────────────── Phases ───────────────────────── -->
+<section id="phases" class="band sea" aria-labelledby="h-phases">
+  <div class="wrap">
+    <div class="intro"><h2 id="h-phases">Phase 1 carries most of the cost</h2>
+      <p class="lead">The breakwater, the quay and the clubhouse all have to exist on opening day. In our low case Phase 1 takes <span data-v="p1.share">69%</span> of the money for <span data-v="p1.berths">58%</span> of the berths. After that, growing is cheaper.</p></div>
+    <div id="stairs" class="stairs-fig"></div>
+    <div class="phase-text">
+      <div><h3>Phase 1, open the doors</h3><p>A complete, working marina from day one, not half of one.</p>
+        <ul class="plainlist"><li>140 berths on Piers A and B</li><li>Breakwater and entrance</li><li>Clubhouse, restaurant and shop</li><li>150 car spaces</li><li>Fuel and pump-out</li><li>Gates, lights and cameras</li></ul>
+        <p><strong><span data-v="p1.low">$24.9m</span> to <span data-v="p1.mid">$63.7m</span></strong>, low to middle case, open coast.</p></div>
+      <div><h3>Phase 2, grow income</h3><p>Bolts on to Phase 1 without rebuilding it.</p>
+        <ul class="plainlist"><li>100 more berths, on Piers C and D</li><li>Dry stack for 80 boats</li><li>75 more car spaces</li><li>Service bays and boat lift</li><li>Events lawn</li></ul>
+        <p>Adds <strong><span data-v="p2.low">$11.2m</span> to <span data-v="p2.mid">$19.5m</span></strong>, low to middle case.</p></div>
+      <div class="maybe"><h3>Phase 3, only if proved</h3><p>Outside the headline counts, outside the calculator, and not priced.</p>
+        <ul class="plainlist"><li>12 cabins or rooms</li><li>A bigger terrace</li><li>Boat club and training</li><li>More charging for electric cars and boats</li></ul></div>
+    </div>
+    <div class="weakest"><h3>Phase 1 is the weakest moment</h3><div><p>It pays for the whole breakwater with 140 of the smaller boats. Standing alone and 85% filled, it returns about <strong data-v="p1.ret">3.6%</strong> on an open coast in our low case. On calm water, with a tenant paying for the buildings, that becomes <strong data-v="p1.lean">6.4%</strong>.</p><p>One US study put the smallest marina that can pay back its build cost at 150 to 200 berths (<a href="#ev-minimum-scale-alexandria-2017">source</a>). Phase 1 is under that line and Phase 2 takes it over.</p></div></div>
+    <p class="concept">Concept only. No site is fixed. Costs are a first desk estimate at US prices, not a quote.</p>
+  </div>
+</section>
+
+<!-- ───────────────────────── The proposal ───────────────────────── -->
+<section id="proposal" aria-labelledby="h-proposal">
+  <div class="land band">
+    <div class="wrap">
+      <div class="intro"><h2 id="h-proposal">The proposal: open one complete marina, prove it, then grow</h2>
+        <p class="lead">Keep the build repeatable, the team small and the income spread over several lines. Spend on checks before concrete, and on Phase 2 only after Phase 1 has filled.</p></div>
+      <div class="case">
+        <div><h3>Good berths are scarce in many places</h3><p>A 2025 US survey put the median marina at 92% full (<a href="#ev-occupancy-us-survey-2025">source</a>). In the UK 63.8% of marinas keep a waiting list (<a href="#ev-waiting-lists-uk-2025">source</a>). Local demand still has to be proved for any given site.</p></div>
+        <div><h3>One big bespoke project is a big bespoke risk</h3><p>Berth repeats one dock module and opens in phases. Each phase works alone, so stopping after any of them still leaves a working marina.</p></div>
+        <div><h3>Rent alone struggles when berths empty</h3><p>Fixed costs do not fall with the number of boats. Ten income lines spread the risk, and tenants carry their own wages.</p></div>
+      </div>
+
+      <h3 class="fig-title">Ten income lines, and how steady each one is</h3>
+      <table class="income" role="table">
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Line</th><th role="columnheader" scope="col">How it is charged</th><th role="columnheader" scope="col">Steadiness</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr role="row"><th role="rowheader" scope="row" class="wet">Berth rent</th><td role="cell">Monthly by boat size, with a premium on Pier D and the end ties</td><td role="cell"><i class="steady k3"></i>Contract</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Dry stack rent</th><td role="cell">Monthly. Launches included or charged each time, to decide</td><td role="cell"><i class="steady k3"></i>Contract</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Restaurant and clubhouse lease</th><td role="cell">Rent, plus a share of sales</td><td role="cell"><i class="steady k3"></i>Contract, partly sales</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Boat shop lease</th><td role="cell">Rent on 2,500 sq ft</td><td role="cell"><i class="steady k3"></i>Contract</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Service yard</th><td role="cell">Lift fees, and rent on the repair bays</td><td role="cell"><i class="steady k2"></i>Part contract, part use</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Parking</th><td role="cell">Permits, visitor fees, electric car charging</td><td role="cell"><i class="steady k2"></i>Part contract, part use</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Metered power and water</th><td role="cell">Each boat pays for what it uses</td><td role="cell"><i class="steady k2"></i>Follows the boats</td></tr>
+          <tr role="row"><th role="rowheader" scope="row" class="wet">Guest berths</th><td role="cell">12 berths by the night, plus what guests spend ashore</td><td role="cell"><i class="steady k1"></i>Visitors and weather</td></tr>
+          <tr role="row"><th role="rowheader" scope="row" class="wet">Fuel and pump-out</th><td role="cell">Margin on each sale</td><td role="cell"><i class="steady k1"></i>Visitors and weather</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Events and winter</th><td role="cell">Lawn hire, storage, courses, gatherings</td><td role="cell"><i class="steady k1"></i>Has to be sold each time</td></tr>
+        </tbody>
+      </table>
+      <p class="caveat">Steadiness is our own reading. The pitch puts everything except berth rent at $900,000 a year, split between nine lines. At one US port’s rates that is within reach for the finished marina: about $390,000 from fuel, guests, lift, yard and parking (<a href="#ev-other-income-lines-edmonds-2024">source</a>), about $340,000 from dry stack (<a href="#ev-dry-stack-rent-edmonds-2026">source</a>) and about $290,000 from a restaurant lease (<a href="#ev-marina-restaurant-rent-edmonds-2026">source</a>). Phase 1 alone looks closer to $400,000.</p>
+      <p class="eng caveat">Guest berths earn little by themselves. At a Michigan marina 21 of them were about 48% occupied and brought in about $100,000 a year (<a href="#ev-guest-berth-use-elmwood">source</a>). Their value is the people they bring to the restaurant.</p>
+
+      <h3 class="fig-title">What drives the cost</h3>
+      <dl class="drivers">
+        <dt class="wet">Breakwater and entrance</dt><dd>The biggest unknown until there is wave data.</dd>
+        <dt class="wet">Dredging</dt><dd>Only if the basin is shallow. A depth survey decides.</dd>
+        <dt class="wet">Docks, fingers, gangways, piles</dt><dd>Repeating one module brings the unit cost down.</dd>
+        <dt>Clubhouse and shop</dt><dd>14,500 sq ft. Who pays for fit-out is to negotiate.</dd>
+        <dt>Services</dt><dd>Power, water, lighting, gates and cameras.</dd>
+        <dt>Dry stack and yard</dt><dd>Racks, forklift, lift and wash pad.</dd>
+        <dt>Before anything is built</dt><dd>Permits, environmental work, insurance and storm design.</dd>
+      </dl>
+      <p>Each of these is priced in <a href="#cost">what it would cost to build</a>.</p>
+    </div>
+  </div>
+
+  <div class="band sea-deep" id="calculator" aria-labelledby="h-calc">
+    <div class="wrap">
+      <div class="intro"><h2 id="h-calc">Try the numbers</h2>
+        <p class="lead">These are the pitch’s own starting figures. Move one and see what happens to the return.</p>
+        <p class="concept">Test figures only. Net is before loan and tax. This is not an investment promise.</p></div>
+      <noscript><p class="caveat">The sliders need JavaScript. The figures below are the pitch’s starting point.</p></noscript>
+      <div class="calc">
+        <form class="calc-in" onsubmit="return false" autocomplete="off">
+          <div class="ctl" data-k="spaces"><label for="calc-spaces-n">In-water berths</label><input class="typed" id="calc-spaces-n" type="text" inputmode="numeric" value="240"><input id="calc-spaces" type="range" min="80" max="400" step="5" value="240" aria-label="In-water berths" aria-describedby="note-spaces"><small class="field-note" id="note-spaces">Tested from 80 to 400</small></div>
+          <div class="ctl" data-k="filled"><label for="calc-filled-n">Filled</label><input class="typed" id="calc-filled-n" type="text" inputmode="decimal" value="85%"><input id="calc-filled" type="range" min="0.4" max="1" step="0.01" value="0.85" aria-label="Filled share" aria-describedby="note-filled"><small class="field-note" id="note-filled">Tested from 40% to 100%</small></div>
+          <div class="ctl" data-k="rent"><label for="calc-rent-n">Rent per boat per month</label><input class="typed" id="calc-rent-n" type="text" inputmode="decimal" value="$850"><input id="calc-rent" type="range" min="200" max="2000" step="10" value="850" aria-label="Rent per boat per month" aria-describedby="note-rent"><small class="field-note" id="note-rent">Tested from $200 to $2,000</small></div>
+          <div class="ctl" data-k="other"><label for="calc-other-n">Other income per year</label><input class="typed" id="calc-other-n" type="text" inputmode="decimal" value="$900,000"><input id="calc-other" type="range" min="0" max="2000000" step="25000" value="900000" aria-label="Other income per year" aria-describedby="note-other"><small class="field-note" id="note-other">Tested from $0 to $2,000,000</small></div>
+          <div class="ctl" data-k="costShare"><label for="calc-cost-n">Running costs, share of income</label><input class="typed" id="calc-cost-n" type="text" inputmode="decimal" value="38%"><input id="calc-cost" type="range" min="0.2" max="0.7" step="0.01" value="0.38" aria-label="Running costs, share of income" aria-describedby="note-cost"><small class="field-note" id="note-cost">Tested from 20% to 70%</small></div>
+          <div class="ctl" data-k="build"><label for="calc-build-n">Build cost</label><input class="typed" id="calc-build-n" type="text" inputmode="decimal" value="$22,000,000"><input id="calc-build" type="range" min="5000000" max="80000000" step="500000" value="22000000" aria-label="Build cost" aria-describedby="note-build"><small class="field-note" id="note-build">Tested from $5,000,000 to $80,000,000</small></div>
+          <div class="calc-do"><button type="button" class="btn" id="calc-bad" aria-pressed="false">Try 60% filled</button><button type="button" class="btn line" id="calc-low" aria-pressed="false">Use our low build estimate</button><button type="button" class="btn line" id="calc-reset">Back to the pitch figures</button></div>
+        </form>
+        <div class="calc-out">
+          <p class="hero-num"><span>Return on build cost</span><b id="out-return">8.4%</b></p>
+          <p class="hero-note"><span id="out-vs">These are the pitch figures.</span> The same marina at our low build estimate, <span data-v="loan.build">$36.1m</span> on an open coast, returns <b id="out-low">5.1%</b>.</p>
+          <div class="flow">
+            <div class="flow-row"><span>Comes in</span><div class="flow-bar"><span class="seg s1" id="f-rent" style="width:52%" tabindex="0" role="img" aria-label="Berth rent $2,080,800 a year" data-tip="Berth rent|$2,080,800 a year"><em>$2.08m</em></span><span class="seg s2" id="f-other" style="width:22.5%" tabindex="0" role="img" aria-label="Other income $900,000 a year" data-tip="Other income|$900,000 a year"><em>$900k</em></span></div></div>
+            <div class="flow-row"><span>Goes out, and stays</span><div class="flow-bar"><span class="seg s3" id="f-run" style="width:28.3%" tabindex="0" role="img" aria-label="Running costs $1,132,704 a year" data-tip="Running costs|$1,132,704 a year"><em>$1.13m</em></span><span class="seg s4" id="f-net" style="width:46.2%" tabindex="0" role="img" aria-label="Net, before loan and tax $1,848,096 a year" data-tip="Net, before loan and tax|$1,848,096 a year"><em>$1.85m</em></span></div></div>
+            <p class="flow-axis" aria-hidden="true"><i>$0</i><i id="flow-mid">$2m</i><i id="flow-max">$4m</i></p>
+            <p class="key"><span><i class="s1"></i>Berth rent</span><span><i class="s2"></i>Other income</span><span><i class="s3"></i>Running costs</span><span><i class="s4"></i>Net</span></p>
+          </div>
+          <dl class="outs num">
+            <dt>Boat rent per year</dt><dd id="out-boatrent">$2,080,800</dd>
+            <dt>Total income per year</dt><dd id="out-income">$2,980,800</dd>
+            <dt>Running costs per year</dt><dd id="out-running">$1,132,704</dd>
+            <dt>Net per year, before loan and tax</dt><dd id="out-net">$1,848,096</dd>
+            <dt>Return on build cost</dt><dd id="out-return-2">8.4%</dd>
+            <dt>Simple payback</dt><dd id="out-payback">11.9 years</dd>
+            <dt>Build cost per berth</dt><dd id="out-perspace">$91,667</dd>
+          </dl>
+          <p class="sr" id="calc-live" role="status"></p>
+        </div>
+        <p class="calc-strip" aria-hidden="true"><span>Return <b id="strip-return">8.4%</b></span><span>Payback <b id="strip-payback">11.9 years</b></span></p>
+      </div>
+      <div class="calc-foot">
+        <div><h3>Not in this calculator</h3><p>Loan, tax, depreciation, reserves, price rises, the slow start while berths fill, seasons, the timing of phases, and an itemised build cost. Any investor conversation has to add these before a number is relied on.</p></div>
+        <div class="eng"><h3>Formulas</h3><ul class="plainlist"><li>Boat rent = berths × filled share × monthly rent × 12</li><li>Net = (boat rent + other income) × (1 − running-cost share)</li><li>Return on build cost = net ÷ build cost</li><li>Simple payback = build cost ÷ net</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="land band" id="pressure" aria-labelledby="h-pressure">
+    <div class="wrap">
+      <div class="intro"><h2 id="h-pressure">Pressure-test it</h2>
+        <p class="lead">The simple calculator raises three questions. Which input matters most? What does published evidence say about each one? And what is left after a loan and a repair reserve?</p></div>
+
+      <h3 class="fig-title" id="swing-title">Build cost moves the return most</h3>
+      <p class="under">How far the return moves when one input changes and the rest stay where you left them in the calculator.</p>
+      <div class="pair">
+        <figure><figcaption><h4>Move each one by the same 10%</h4></figcaption><div id="swing-even"><p>Build cost: 7.6% to 9.3%. Filled share and monthly rent: 7.8% to 9.0% each. Running costs: 7.9% to 8.9%. Other income: 8.1% to 8.7%.</p></div></figure>
+        <figure><figcaption><h4>Run each one across its whole tested range</h4></figcaption><div id="swing-range"><p>Build cost: 2.3% to 37.0%. Monthly rent: 3.9% to 16.3%. Running costs: 4.1% to 10.8%. Other income: 5.9% to 11.5%. Filled share: 5.3% to 9.4%.</p></div></figure>
+      </div>
+
+      <h3 class="fig-title">Put published evidence in, and most of it pulls the return down</h3>
+      <p class="under">One pitch input at a time, swapped for what real marinas report. The others stay at the pitch figures.</p>
+      <div id="evidence-effect"><p>Build cost $25m to $83m: 7.3% to 2.2%. Running costs 37% to 63%: 8.5% to 5.0%. Monthly rent $1,000 to $500: 9.4% to 6.0%. Water or ground rent of 20 to 25%: 6.5% to 6.0%. Filled share 85% to 92%: 8.4% to 8.9%.</p></div>
+      <div class="two-col">
+        <p><strong>Running costs of 38% are a best case.</strong> The largest US owner spent 37% across 138 marinas in 2024, before head-office costs. The closest match to our model, a marina in Fiji that runs the berths and lets the buildings, spent 43 to 45% (<a href="#ev-running-costs-port-denarau-2025">source</a>). A single public port spent 54 to 63%, and at that share Berth returns about 5 to 6%.</p>
+        <p><strong>Nobody has allowed for the water itself.</strong> Four public leases in Southern California take 20 to 25% of berth rent. That alone brings 8.4% down to between 6.0 and 6.5%. One US county values marinas on a 9 to 9.5% yearly return (<a href="#ev-cap-rate-kitsap-2026">source</a>), so 8.4% on build cost would not add value there.</p>
+      </div>
+
+      <h3 class="fig-title">Add a loan and a repair reserve</h3>
+      <p class="under">Starts from the figures in the calculator. At the pitch figures the marina covers this loan <span data-v="loan.cover">1.31</span> times and breaks even at <span data-v="loan.even">56%</span> filled. At our low build estimate of <span data-v="loan.build">$36.1m</span> it would need to be <span data-v="loan.dear">116%</span> filled, so it could not carry the same loan at all.</p>
+      <div class="loan">
+        <form class="calc-in" onsubmit="return false" autocomplete="off">
+          <div class="ctl" data-k="loanShare"><label for="loan-share-n">Share of build cost borrowed</label><input class="typed" id="loan-share-n" type="text" inputmode="decimal" value="60%"><input id="loan-share" type="range" min="0" max="0.8" step="0.05" value="0.6" aria-label="Share of build cost borrowed" aria-describedby="note-share"><small class="field-note" id="note-share">From 0% to 80%</small></div>
+          <div class="ctl" data-k="rate"><label for="loan-rate-n">Interest rate</label><input class="typed" id="loan-rate-n" type="text" inputmode="decimal" value="7.5%"><input id="loan-rate" type="range" min="0.02" max="0.14" step="0.0025" value="0.075" aria-label="Interest rate" aria-describedby="note-rate"><small class="field-note" id="note-rate">From 2% to 14%</small></div>
+          <div class="ctl" data-k="years"><label for="loan-years-n">Years to repay</label><input class="typed" id="loan-years-n" type="text" inputmode="numeric" value="20 years"><input id="loan-years" type="range" min="8" max="30" step="1" value="20" aria-label="Years to repay" aria-describedby="note-years"><small class="field-note" id="note-years">From 8 to 30 years</small></div>
+          <div class="ctl" data-k="reserveShare"><label for="loan-reserve-n">Repair reserve, share of income</label><input class="typed" id="loan-reserve-n" type="text" inputmode="decimal" value="5%"><input id="loan-reserve" type="range" min="0" max="0.15" step="0.01" value="0.05" aria-label="Repair reserve, share of income" aria-describedby="note-reserve"><small class="field-note" id="note-reserve">From 0% to 15%</small></div>
+          <div class="calc-do"><button type="button" class="btn line" id="loan-reset">Reset the loan terms</button></div>
+          <p class="caveat">Loan terms are ours, to show the shape of the answer. No lender has quoted. Tax, the slow start while berths fill and interest during building are still left out.</p>
+          <p class="eng caveat">Loan payment = level yearly payment on the borrowed sum. Cover = (net − reserve) ÷ loan payment. Break-even keeps running costs at the same share of income, which flatters it: in a half-empty marina some costs do not fall.</p>
+        </form>
+        <div class="loan-out">
+          <p class="loan-say" id="loan-say">At 85% filled the marina pays the loan and the reserve, with $404,239 a year left over.</p>
+          <div class="flow">
+            <div class="flow-row"><span>Net, split up</span><div class="flow-bar"><span class="seg s3" id="l-reserve" style="width:8%" tabindex="0" role="img" aria-label="Repair reserve $149,040 a year" data-tip="Repair reserve|$149,040 a year"><em></em></span><span class="seg s1" id="l-loan" style="width:70%" tabindex="0" role="img" aria-label="Loan payment $1,294,817 a year" data-tip="Loan payment|$1,294,817 a year"><em>$1.29m</em></span><span class="seg s4" id="l-cash" style="width:22%" tabindex="0" role="img" aria-label="Left over $404,239 a year" data-tip="Left over|$404,239 a year"><em>$404k</em></span></div></div>
+            <p class="key"><span><i class="s3"></i>Repair reserve</span><span><i class="s1"></i>Loan payment</span><span><i class="s4"></i><span id="l-cash-key">Left over</span></span></p>
+          </div>
+          <div class="fill-line" id="fill-line" style="--now:85%;--even:56%"><div class="tube"><i class="water"></i><b class="even"><span id="fill-even">Breaks even at 56%</span></b><b class="now"><span id="fill-now">85% filled now</span></b></div><p aria-hidden="true"><i>Empty</i><i>Full</i></p></div>
+          <dl class="outs num">
+            <dt>Borrowed</dt><dd id="out-debt">$13,200,000</dd>
+            <dt>Own money in</dt><dd id="out-equity">$8,800,000</dd>
+            <dt>Loan payment per year</dt><dd id="out-service">$1,294,817</dd>
+            <dt>Repair reserve per year</dt><dd id="out-reserve">$149,040</dd>
+            <dt>Left after both, before tax</dt><dd id="out-cash">$404,239</dd>
+            <dt>Times the loan is covered</dt><dd id="out-cover">1.31 times</dd>
+            <dt>Breaks even at</dt><dd id="out-breakeven">56% filled</dd>
+            <dt>Yearly return on own money</dt><dd id="out-onequity">4.6%</dd>
+          </dl>
+        </div>
+      </div>
+      <p class="concept">Test figures only. This is not an investment promise.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── Cost ───────────────────────── -->
+<section id="cost" class="band sea" aria-labelledby="h-cost">
+  <div class="wrap">
+    <div class="intro"><h2 id="h-cost">What it would cost: choose the site before the design</h2>
+      <p class="lead">At US prices the marina costs more than the $22m test figure wherever we put it. Two things change the answer most: whether the water is already calm, and who pays for the buildings.</p>
+      <p class="chart-note"><b>Caution</b> US prices, first desk estimate. Lines marked “our allowance” have no published price behind them. Land, loan interest and tax are left out. This is not a quote.</p></div>
+    <h3 class="fig-title">The same marina on three kinds of site</h3>
+    <p class="under">Open dot, low case. Solid dot, middle case.</p>
+    <div id="cost-sites"><div class="scroll"><table>
+      <thead><tr><th scope="col">Kind of site</th><th scope="col" class="n">Build cost</th><th scope="col" class="n">Return</th><th scope="col" class="n">Monthly rent for 8.4%</th></tr></thead>
+      <tbody><tr><th scope="row">Open coast</th><td class="n">$36m to $83m</td><td class="n">5.1% to 2.2%</td><td class="n">$1,628 to $4,239</td></tr><tr><th scope="row">Already sheltered</th><td class="n">$31m to $57m</td><td class="n">6.0% to 3.2%</td><td class="n">$1,339 to $2,805</td></tr><tr><th scope="row">Sheltered, tenant builds</th><td class="n">$25m to $45m</td><td class="n">7.3% to 4.1%</td><td class="n">$1,029 to $2,100</td></tr></tbody></table></div></div>
+    <p class="caveat">On calm water, with a tenant paying for the buildings, the low case needs <span data-v="tenant.rent">$1,029</span> a month to match the pitch’s return. Published rents for our mix run from about $500 to $1,000.</p>
+
+    <h3 class="fig-title">In the middle case, $22m is spent before the docks are finished</h3>
+    <p class="under">Open coast, 240 berths, stacked in the order it would be built.</p>
+    <div id="cost-stack" class="cost-stack"></div>
+
+    <h3 class="fig-title">Every line of the estimate</h3>
+    <p class="under">Quantities are measured from the drawing. Open dot, low case. Solid dot, middle case.<span class="eng"> Each line shows quantity, unit prices, basis and sources.</span></p>
+    <div id="cost-lines"><p>Total for an open coast: <span data-v="all.low">$36.1m</span> in the low case, <span data-v="all.mid">$83.2m</span> in the middle case. The full list of lines is in the build-cost file under <a href="#downloads">Files</a>.</p></div>
+
+    <h3 class="fig-title">Real marinas per berth, next to ours</h3>
+    <p class="under">Two real projects came in under our test figure. One had 1,000 berths to share the cost, at 2012 prices. The other renewed docks and services inside a basin that was already sheltered.</p>
+    <div id="cost-comps"><ul class="plainlist"><li>Alamitos Bay, California: $64,655</li><li>31st Street Harbor, Chicago: $85,000</li><li>Berth, test figure: $91,667</li><li>Elmwood Township, Michigan: $122,247</li><li>Berth, low case: $150,220</li><li>Clearwater Beach, Florida: $281,818</li><li>Berth, middle case: $346,760</li></ul></div>
+    <p class="concept">Concept only. No site is fixed. The calculator keeps the pitch’s $22m starting figure, so both are on this page to compare.</p>
+  </div>
+</section>
+
+<!-- ───────────────────────── Layout check ───────────────────────── -->
+<section id="check" class="band sea-deep" aria-labelledby="h-check">
+  <div class="wrap">
+    <div class="intro"><h2 id="h-check">The layout check made us move the breakwater</h2>
+      <p class="lead">We ran <span data-v="checks">19</span> checks on our own drawing. The first breakwater curve pinched the end of Pier A, where a 60 ft boat could not have turned, so we moved it. These are the results on the drawing as it stands.</p></div>
+    <div id="check-drawing" class="drawing drawing-check"><p class="fallback"><span data-v="pass">5</span> hold, <span data-v="tight">8</span> are tight, <span data-v="change">3</span> need a change and <span data-v="site">3</span> need a real site. The three changes: fire points along every pier, a second way off each pier, and five named accessible berths.</p></div>
+    <p class="caveat same">Published guidance is a yardstick here. No country is fixed, so no code has been adopted and nothing has been approved.</p>
+    <p class="concept">Concept only. No site is fixed. Results are calculated from the drawing.</p>
+  </div>
+</section>
+
+<!-- ───────────────────────── Proof ───────────────────────── -->
+<section id="proof" class="land band" aria-labelledby="h-proof">
+  <div class="wrap">
+    <div class="intro"><h2 id="h-proof">Nothing here has been proved on a site yet</h2>
+      <p class="lead">Every claim sits on one of four rungs. Today the project stands on the first two. The top two are empty, and only a real site can fill them.</p></div>
+    <ol class="ladder" reversed>
+      <li class="empty"><h3>Signed off</h3><div><p><strong>Nothing yet.</strong> Needs licensed engineering, environmental consent and permits.</p></div></li>
+      <li class="empty"><h3>Site-proved</h3><div><p><strong>Nothing yet.</strong> Needs a survey of depth, waves, tide and ground, and a count of local demand.</p></div></li>
+      <li class="on"><h3>Calculated</h3><div><p>Where all 240 berths go. Sixteen of the <span data-v="checks">19</span> layout checks. What each size of berth earns for its water. The build-cost estimate. Loan cover and break-even.</p></div></li>
+      <li class="on"><h3>Assumed</h3><div><p>The rent, filled share, other income, running costs and $22m in the calculator. The loan terms. A 4 ft tide, 10 ft of water, a 60 ft longest boat, and the height and slope of the breakwater.</p></div></li>
+    </ol>
+
+    <h3 class="fig-title">Six checks to do first</h3>
+    <dl class="drivers first-six">
+      <dt class="wet">Depth</dt><dd>A depth survey, and how much dredging it means.</dd>
+      <dt class="wet">Wind, waves and floods</dt><dd>What the site does in a storm, and how often.</dd>
+      <dt>Permits and water rights</dt><dd>Whether it is allowed at all, and on what terms.</dd>
+      <dt>Local demand</dt><dd>Fleet size, waiting lists, rival marinas and their rents.</dd>
+      <dt>Ground and services</dt><dd>What piles and buildings would stand on. Power, water, sewage and road access.</dd>
+      <dt>Insurance and storms</dt><dd>What cover costs, and what the insurer wants built.</dd>
+    </dl>
+
+    <h3 class="fig-title">Thirteen questions, and where each one stands</h3>
+    <p class="under">One is settled. Six are answered in part. Six are still open.</p>
+    <ol class="questions">
+      <li><div><h4>Which local fleet data should set the mix, and how often should flex fingers move?</h4><p class="state part">Answered in part</p></div><p>Only about 6% of US motor boats are 26 ft or longer, so count those and not all boats (<a href="#ev-boat-lengths-us-2024">source</a>). Our mix leans larger than Bay Area marinas (<a href="#ev-slip-mix-bay-area-2023">source</a>). Flex fingers make wide berths, not long ones. Missing: a local count.</p></li>
+      <li><div><h4>Which dock material and connection costs least over its whole life?</h4><p class="state open">Still open</p></div><p>We have build prices, $165 to $300 a square foot. For how long each lasts we have only a seller’s own figures (<a href="#ev-dock-service-life-by-material">source</a>), and nothing on storm damage.</p></li>
+      <li><div><h4>How far apart and how deep should the piles be, and how are they inspected?</h4><p class="state open">Still open</p></div><p>We have a height rule, 4 ft above the deck at design high water (<a href="#ev-guide-pile-cutoff">source</a>), and a price, $20,000 each (<a href="#ev-st-pete-steel-guide-pile-20000">source</a>). Spacing and depth need soil and wave data.</p></li>
+      <li><div><h4>How big do the power, water and sewage supplies have to be?</h4><p class="state part">Answered in part</p></div><p>Power can be sized near 30% of the total outlet rating (<a href="#ev-nec-shore-power-demand">source</a>), and one pump-out covers 320 boats (<a href="#ev-pumpout-300-600">source</a>). Missing: water demand, sewage, and boat charging.</p></li>
+      <li><div><h4>Which kind of breakwater, and at what wave height does the answer change?</h4><p class="state part">Answered in part</p></div><p>A floating one suits waves up to about 4 ft and 4 seconds apart (<a href="#ev-floating-breakwater-4ft-4s">source</a>), and deep water with short waves (<a href="#ev-floating-vs-rubble-alaska">source</a>). Beyond that, rock. Missing: any wave data.</p></li>
+      <li><div><h4>Does dry stack pay, against a berth on the water?</h4><p class="state part">Answered in part</p></div><p>It is cheaper to build, about $39,000 and $53,000 a boat at two US projects (<a href="#ev-brunswick-dry-stack-7m-180">source</a>, <a href="#ev-dry-stack-vero-beach-2026">source</a>), plus about $360,000 for a forklift (<a href="#ev-marine-forklift-boat-lift-cost">source</a>). It fills more slowly, about 64 to 72% (<a href="#ev-dry-stack-occupancy-edmonds-2026">source</a>, <a href="#ev-occupancy-uk-berth-type-2025">source</a>). Missing: staffing cost.</p></li>
+      <li><div><h4>What lease length, sales share and fit-out split for the restaurant and shop?</h4><p class="state open">Still open</p></div><p>One market shows 6 to 8% of sales (<a href="#ev-restaurant-percentage-rent-2024">source</a>), and one marina restaurant pays about $290,000 a year (<a href="#ev-marina-restaurant-rent-edmonds-2026">source</a>). Lease length and who pays for fit-out have no evidence yet, and the second moves the budget by millions.</p></li>
+      <li><div><h4>In what order do the missing money lines go into the model?</h4><p class="state part">Answered in part</p></div><p>Loan and repair reserve are in, <a href="#pressure">above</a>. Water or ground rent should be next, because it alone takes about a quarter off the return. Then the slow start, tax, seasons and phase timing.</p></li>
+      <li><div><h4>What filled share and rent break even, and how would we know early that demand is missing?</h4><p class="state part">Answered in part</p></div><p>With a 60% loan, <span data-v="loan.even">56%</span> filled at the pitch’s build cost, and more than full at our low estimate. Missing: real local rents, and an early signal such as deposits before building.</p></li>
+      <li><div><h4>Who owns the pictures?</h4><p class="state done">Settled</p></div><p>We do. Every picture on this site is rendered from our own model. The first concept pictures are not used.</p></li>
+      <li><div><h4>Is there a site with water that is already calm?</h4><p class="state open">Still open</p></div><p>The estimate says this matters more than any other choice. No breakwater and no dredging takes about <span data-v="calm.saves">$25.9m</span> off the middle case.</p></li>
+      <li><div><h4>Does Shahid accept the changes the layout check asks for?</h4><p class="state open">Still open</p></div><p>They are listed under <a href="#check">the layout check</a>. Fire points along the piers come first.</p></li>
+      <li><div><h4>How are the 240 berths split across the four piers?</h4><p class="state open">Still open</p></div><p>The drawing uses 70, 70, 48 and 52. The concept fixed only the first 140, on Piers A and B.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ───────────────────────── Evidence ───────────────────────── -->
+<section id="evidence" class="band sea" aria-labelledby="h-evidence">
+  <div class="wrap">
+    <div class="intro"><h2 id="h-evidence"><span data-v="ev.n">93</span> published findings, each source opened twice</h2>
+      <p class="lead">One researcher opened each source and wrote down what it says. A second opened it again and tried to prove the claim wrong. That confirmed <span data-v="ev.confirmed">42</span> and corrected <span data-v="ev.corrected">51</span>. The corrected wording is what you see here.</p>
+      <p class="caveat">Most sources are from the United States. Four standards every marina engineer would reach for are paid documents we could not open: ASCE Manual 50, the PIANC reports, AS 3962 and NFPA 303. Where a public document quotes one of them, we cite that document.</p></div>
+    <div id="evidence-list"><p>The searchable list needs JavaScript. The same sources are in <a href="https://github.com/aska-physical/berth/tree/main/docs">the project documents</a>.</p></div>
+  </div>
+</section>
+
+<!-- ───────────────────────── Files ───────────────────────── -->
+<section id="downloads" class="land band" aria-labelledby="h-files">
+  <div class="wrap">
+    <div class="intro"><h2 id="h-files">Take the files with you</h2>
+      <p class="lead">The specification, the proposal, the estimate and the evidence, as plain files. Each one carries the concept-only label and its date.</p></div>
+    <div id="download-list"><ul class="files plain-files">
+      <li class="file"><div class="file-head"><h3><a href="https://github.com/aska-physical/berth/blob/main/docs/concept.md">Concept and specification</a></h3><p>The reference design in depth: layout, sizes, docks, services, land side.</p></div></li>
+      <li class="file"><div class="file-head"><h3><a href="https://github.com/aska-physical/berth/blob/main/docs/investor-pitch.md">Proposal</a></h3><p>The problem, pattern, income, costs, phases, calculator and limits.</p></div></li>
+      <li class="file"><div class="file-head"><h3><a href="https://github.com/aska-physical/berth/blob/main/docs/operations.md">Running plan</a></h3><p>Who runs it, and the daily, weekly and seasonal routine.</p></div></li>
+      <li class="file"><div class="file-head"><h3><a href="https://github.com/aska-physical/berth/blob/main/docs/research-questions.md">Open questions</a></h3><p>What is still open, and what only a site can answer.</p></div></li>
+    </ul><p class="concept">Concept only. No site is fixed. Figures are test figures. Not approved for construction.</p></div>
+  </div>
+</section>
+</main>
+
+<footer class="site-foot"><div class="wrap cols">
+  <div><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M3 1h6v30H3zM9 1h20v4H9zM9 14h20v4H9zM9 27h20v4H9z"/><path fill="var(--magenta)" d="M12 7.5h11.5l4.5 2-4.5 2H12z"/></svg> Berth</a>
+    <p class="foot-caveat">Concept only. No site is fixed. Every figure is a test figure. Nothing here is a site design, a quote, an investment promise or approved for construction.</p></div>
+  <ul><li><a href="simulation.html">Walk the marina in 3D</a></li><li><a href="#plan">Master plan</a></li><li><a href="#calculator">Investor calculator</a></li><li><a href="#cost">Build cost</a></li><li><a href="#evidence">Evidence</a></li><li><a href="#downloads">Files</a></li></ul>
+  <ul><li><a href="index.html">Start page</a></li><li><a href="https://github.com/aska-physical/berth">Project on GitHub</a></li><li><a href="https://github.com/aska-physical/berth/issues">Ask a question or suggest a change</a></li></ul>
+</div></footer>
+<script type="module" src="js/research/main.js"></script>
+</body>
+</html>

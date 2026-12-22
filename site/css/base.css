@@ -127,7 +127,7 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius
 /* Footer */
 .site-foot { background: var(--sea-deep); padding-block: clamp(40px, 6vw, 72px); }
 .site-foot .cols { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)); gap: 34px clamp(24px, 5vw, 72px); }
-.site-foot li a { display: inline-block; padding: 6px 0; }
+.site-foot li a { display: inline-block; padding: 9px 0; }
 @media (max-width: 720px) { .site-foot .cols { grid-template-columns: minmax(0, 1fr); } }
 
 @media (max-width: 600px) {

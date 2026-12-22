@@ -43,9 +43,8 @@ export async function create(ctx) {
     lines.forEach((t, i) => { d.font = font(i); w = Math.max(w, d.measureText(t).width); });
     c.width = Math.ceil(w + 48); c.height = 34 + lines.reduce((t, _, i) => t + fs[Math.min(i, 1)] * 1.22, 0);
     d.fillStyle = 'rgba(7,29,34,.9)'; d.beginPath(); d.roundRect(0, 0, c.width, c.height, 10); d.fill();
-    d.fillStyle = color; d.fillRect(0, 0, 9, c.height);
     let yy = 17;
-    lines.forEach((t, i) => { d.font = font(i); d.fillStyle = i ? '#cfe3e1' : '#f6f0dc'; d.textBaseline = 'top'; d.fillText(t, 28, yy + 4); yy += fs[Math.min(i, 1)] * 1.22; });
+    lines.forEach((t, i) => { d.font = font(i); d.fillStyle = i ? '#cfe3e1' : color; d.textBaseline = 'top'; d.fillText(t, 24, yy + 4); yy += fs[Math.min(i, 1)] * 1.22; });
     const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
     const m = new THREE.SpriteMaterial({ map: tx, transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false, toneMapped: false });
     m.userData.full = 1; mats.push(m);
@@ -92,7 +91,7 @@ export async function create(ctx) {
     layout.berths.forEach((b, i) => { m.makeScale(b.length - 0.6, 1, b.width - 0.8).setPosition(b.x, 0.45, b.z); im.setMatrixAt(i, m); im.setColorAt(i, color(y.find((q) => q.id === b.band).perSqFtYear)); });
     im.renderOrder = 20; im.frustumCulled = false; im.userData.noReflect = true; g.add(im);
     const at = { s30: ['A', 0.3], s35: ['B', 0.62], s40: ['C', 0.5], s50: ['D', 0.3], s60: ['D', 0.82] };
-    for (const b of y) { const p = layout.piers.find((q) => q.id === at[b.id][0]); label(g, p.x, 30, p.z0 + (p.z1 - p.z0) * at[b.id][1], [`$${b.perSqFtYear.toFixed(2)} a sq ft`, `${b.label}, per year`], '#' + color(b.perSqFtYear).getHexString()); }
+    for (const b of y) { const p = layout.piers.find((q) => q.id === at[b.id][0]); label(g, p.x, 30, p.z0 + (p.z1 - p.z0) * at[b.id][1], [`$${b.perSqFtYear.toFixed(2)} a sq ft`, `${b.label}, per year`], '#f6f0dc'); }
   }
 
   // ── Proof: how far each part has got up the ladder ──────────────
@@ -128,6 +127,34 @@ export async function create(ctx) {
 
   for (const g of Object.values(groups)) { g.userData.labels = []; g.traverse((o) => { if (o.material) g.userData.mats.push(o.material); if (o.isSprite) g.userData.labels.push(o); }); }
 
+  /** Where two labels would sit on top of each other, the nearer one stays and the other fades. */
+  const kept = [];
+  function spread(labels, dt, k) {
+    const cam = ctx.camera, tan = Math.tan((cam.fov * Math.PI) / 360);
+    kept.length = 0;
+    for (const o of labels) {
+      const u = o.userData;
+      tmp.setFromMatrixPosition(o.matrixWorld).applyMatrix4(cam.matrixWorldInverse);
+      u.far = -tmp.z;
+      if (u.far < 1) { u.box = null; continue; }
+      const px = 1 / (u.far * tan); // one foot there, in units of half the picture height
+      const hw = (o.scale.x * px) / 2;
+      u.box = [tmp.x * px - hw, tmp.x * px + hw, tmp.y * px, tmp.y * px + o.scale.y * px];
+    }
+    labels.sort((a, b) => a.userData.far - b.userData.far);
+    for (const o of labels) {
+      const u = o.userData, b = u.box;
+      // a label already showing may touch a little, so two of them never flicker in turn
+      const slack = (u.seen ?? 1) > 0.5 ? 0.02 : -0.01;
+      const free = !b || !kept.some((q) => b[0] < q[1] - slack && b[1] > q[0] + slack && b[2] < q[3] - slack && b[3] > q[2] + slack);
+      if (free && b) kept.push(b);
+      const to = free ? 1 : 0;
+      u.seen = ctx.state.motion && u.seen !== undefined ? u.seen + (to - u.seen) * (1 - Math.exp(-dt * 8)) : to;
+      o.material.opacity = k * u.seen;
+      o.visible = u.seen > 0.02;
+    }
+  }
+
   return {
     update(dt) {
       for (const [name, g] of Object.entries(groups)) {
@@ -138,6 +165,7 @@ export async function create(ctx) {
         for (const m of g.userData.mats) m.opacity = m.userData.full * k;
         // Labels grow with distance, so they read from the air and do not shout up close.
         for (const o of g.userData.labels) { const q = o.userData.h * Math.max(0.3, Math.min(3, ctx.camera.position.distanceTo(o.getWorldPosition(tmp)) / 430)); o.scale.set(q * o.userData.r, q, 1); }
+        spread(g.userData.labels, dt, k);
         const y = ctx.waterY();
         if (name === 'proof') g.userData.wet.forEach((s) => (s.position.y = y)); else g.position.y = y;
       }

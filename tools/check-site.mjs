@@ -19,6 +19,7 @@ let failed = 0;
 
 async function look(name, width) {
   const ctx = await browser.newContext({ viewport: { width, height: width < 600 ? 780 : 900 }, hasTouch: width < 900, isMobile: width < 600, reducedMotion: args.still ? 'reduce' : 'no-preference' });
+  if (!args.full3d) await ctx.addInitScript(() => { try { localStorage.setItem('berth-quality', 'low'); } catch {} }); // software rendering is slow
   const page = await ctx.newPage();
   const bad = [];
   page.on('console', (m) => m.type() === 'error' && bad.push(`console: ${m.text().slice(0, 300)}`));
@@ -47,13 +48,16 @@ async function look(name, width) {
     if (!/concept only/i.test(document.body.innerText)) out.push('no visible "Concept only" label');
     return out;
   }));
-  if (args.shots) await page.screenshot({ path: `${args.shots}/${name}-${width}.png`, fullPage: name !== 'simulation' && !!args.full });
+  if (args.shots) await page.screenshot({ path: `${args.shots}/${name}-${width}.png`, fullPage: name !== 'simulation' && !!args.full, timeout: 60000 });
   await ctx.close();
   const list = [...new Set(bad)];
   console.log(`${list.length ? 'FAIL' : 'ok  '} ${name} ${width}${list.length ? '\n   ' + list.slice(0, 12).join('\n   ') : ''}`);
   if (list.length) failed++;
 }
-for (const name of pages) await Promise.all(widths.map((w) => look(name, w)));
+for (const name of pages) {
+  if (name === 'simulation') for (const w of widths) await look(name, w); // one at a time: each one draws the whole marina
+  else await Promise.all(widths.map((w) => look(name, w)));
+}
 await browser.close();
 server.close();
 process.exit(failed ? 1 : 0);
