@@ -21,6 +21,28 @@ where the idea was first routed.
 > investors. Make a very efficient design with drawings, pictures and
 > whatever you need. I need a complete, extensive, detailed one.
 
+## See it
+
+The website is in `site/`. Three pages, no build step, nothing loaded from
+outside.
+
+| Page | What it is |
+|---|---|
+| `site/index.html` | The front door |
+| `site/simulation.html` | A 3D marina to walk, sail and fly through, with the tide, the hour, the wind and the phases in your hands |
+| `site/research.html` | The idea, the plan, specs, proposal, calculator, layout checks, evidence and downloads |
+
+```sh
+npm start        # then open http://localhost:4173
+npm test         # checks the model against the pitch figures
+```
+
+Neither needs anything installed. The tools that open a browser do
+(`npm run check`, `npm run pictures`, `npm run sync`). Before those, run
+`npm install` and `npx playwright install chromium` once.
+
+Any static host will serve the `site/` folder as it is.
+
 ## The reference design at a glance
 
 Concept only. No site is fixed yet.
@@ -34,6 +56,7 @@ Concept only. No site is fixed yet.
 | Build phases | 3 |
 | Layout | One basin, four piers (A–D), curved breakwater, one marked entrance |
 | Calculator starting point | 8.4% return on build cost, test figures only |
+| First desk estimate of build cost | About $26m on calm water with a tenant building, to $50m on an open coast, both at the low end. US prices. Higher than the $22m test figure |
 
 The clubhouse, restaurant, shop and office sit in the middle. Fuel and
 pump-out sit at the far end, away from food. Parking sits behind the
@@ -41,8 +64,12 @@ clubhouse, dry stack behind that. A promenade ties the water side together.
 
 ## Status and proof level
 
-- **Proof level: concept.** A reference pattern with drawings, a boat-size
-  mix, an operating plan and a simple money model.
+- **Proof level: concept, partly calculated.** A reference pattern drawn to
+  scale, checked against published guidance, with a boat-size mix, an
+  operating plan, a simple money model and a first build-cost estimate.
+- **Three things the check says to change:** fire points along the piers, a
+  second way off each pier, and named accessible berths. See
+  `docs/layout-check.md`.
 - **No site, country, water depth, tide range, wave climate, soil, permit
   route or boat market has been fixed.**
 - Every money figure is a **test figure**, to be replaced with real local
@@ -60,7 +87,14 @@ clubhouse, dry stack behind that. A promenade ties the water side together.
 | `docs/operations.md` | Lean staffing, daily, weekly and seasonal running, maintenance, safety, environment |
 | `docs/investor-pitch.md` | The pitch: problem, pattern, income lines, cost drivers, phases, calculator, honest limits |
 | `docs/research-questions.md` | Open questions: sizer, layout checker, proof ladder, site data, codes and permits |
+| `docs/layout-check.md` | The drawing tested: 19 checks, what holds, what is tight, what should change |
+| `docs/build-cost.md` | First itemised build-cost estimate, on four kinds of site |
+| `docs/evidence.md` | Published findings behind the checks and the estimate, with links |
 | `docs/website-brief.md` | Everything the display website should show |
+| `site/` | The website. `site/README.md` explains how it is put together |
+| `site/js/model/` | The one set of numbers. The 3D marina, the drawings, the calculator and three of the docs all read it |
+| `tests/` | Checks that the model still matches the docs |
+| `tools/` | Local server, doc and download builders, picture renderer |
 | `issues/website-display-issue.md` | Ready-to-post issue asking the team to build the display website |
 | `issues/dock-17-close-comment.md` | Ready comment for closing the original Dock issue |
 
@@ -82,10 +116,16 @@ team are the software and research side.
 
 ## Limits, stated plainly
 
-- Pictures are illustrations of the pattern, not a real place. Image
-  provenance and licence are unstated; confirm rights or regenerate before
-  public use.
+- Pictures are illustrations of the pattern, not a real place. **Image
+  provenance is settled:** every picture on the website is rendered from our
+  own 3D model in `site/js/scene/`. No outside photo, drawing or generated
+  image is used, so there is no licence to clear. Third-party code and the
+  typeface carry their own open licences, kept beside them in `site/vendor/`
+  and `site/fonts/`.
+- The website shows only the reference pattern. It is not a survey, and the
+  water, the weather and the hills are scenery.
 - The money model is deliberately simple. It does not model loan, tax,
   depreciation, reserves, price rises, ramp-up, seasonality or phase timing.
-- Efficiency claims are hypotheses to test with the sizer and layout checker
-  in `docs/research-questions.md`, not proven results.
+- Efficiency claims are hypotheses. The sizer and layout checker have tested
+  some of them against published figures, mostly from the United States. None
+  is proved on a site.

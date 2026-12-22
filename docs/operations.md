@@ -61,7 +61,11 @@ exist yet; that is a to-do, not a claim.
 
 ## Safety
 
-- Edge lights on walks, life rings and fire points at pier gates.
+- Edge lights on walks, life rings and fire points at pier gates. The layout
+  check suggests fire points, life rings and boarding ladders all along each
+  pier as well. Shahid to answer; see `layout-check.md`.
+- Pier gates must always open from the water side without a fob, so nobody is
+  locked in by a fire or a power cut.
 - One marked entrance, lit and signed; fairways kept clear, no mooring in
   turning areas.
 - Fuel away from food and guest berths; pump-out beside fuel.

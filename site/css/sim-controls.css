@@ -1,0 +1,71 @@
+/* Simulation: the chart in the corner, and thumb controls for touch screens. */
+
+#stage canvas { cursor: grab; }
+#stage canvas.is-dragging { cursor: grabbing; }
+
+/* ── Chart ────────────────────────────────────────────────────── */
+.simmap { display: block; width: 100%; height: auto; cursor: pointer; touch-action: manipulation; font-family: var(--font); -webkit-user-select: none; user-select: none; }
+.m-sea { fill: #0a262c; }
+.m-basin { fill: #164a55; }
+.m-land { fill: #f7e3a0; stroke: #0b2226; stroke-width: 5; }
+.m-house { fill: #0b2226; }
+.m-park, .m-yard { fill: none; stroke: #0b2226; stroke-width: 6; }
+.m-yard { stroke-dasharray: 20 13; }
+.m-lawn { fill: #b9b565; }
+.m-rock { fill: none; stroke: #ecd27f; stroke-width: 36; stroke-linecap: round; stroke-linejoin: round; }
+.m-red { fill: #ff5a45; } .m-green { fill: #37e08f; }
+.m-pier { fill: none; stroke: #fffaf0; stroke-width: 15; }
+.m-finger { fill: none; stroke: #8fdbe8; stroke-width: 5.5; }
+.m-letter { fill: #fffaf0; font-size: 82px; font-weight: 800; font-stretch: 118%; text-anchor: middle; }
+.m-track { fill: none; stroke: #ff69ae; stroke-width: 11; stroke-dasharray: 26 16; stroke-linejoin: round; }
+.m-target { fill: none; stroke: #f7e3a0; stroke-width: 13; animation: m-pulse 1.5s ease-in-out infinite; }
+@keyframes m-pulse { 50% { stroke-width: 24; } }
+[data-phase] { transition: opacity .5s; }
+.simmap .later { opacity: .17; }
+.simmap .m-mark.later { display: none; }
+.m-hit { fill: transparent; }
+.m-dot { fill: #ff69ae; stroke: #0a262c; stroke-width: 6; transition: transform .15s; }
+.on-land .m-dot { fill: #a90d5f; stroke: #f7e3a0; }
+.m-mark { outline: none; }
+.m-mark:hover .m-dot { transform: scale(1.35); }
+.m-mark:focus-visible .m-dot { transform: scale(1.5); }
+.m-mark:focus-visible .m-hit { fill: rgba(255, 105, 174, .28); stroke: #ff69ae; stroke-width: 9; }
+.on-land.m-mark:focus-visible .m-hit { fill: rgba(169, 13, 95, .16); stroke: #a90d5f; }
+.m-me { pointer-events: none; }
+.m-arrow, .m-boat { fill: #ff69ae; stroke: #fffaf0; stroke-width: 8; stroke-linejoin: round; paint-order: stroke; }
+.m-me.off .m-arrow { opacity: .75; }
+
+/* ── Thumbs ───────────────────────────────────────────────────── */
+.tc { position: absolute; inset: 0; pointer-events: none; }
+.tc[hidden] { display: none; }
+.tc-stick, .tc-wheel, .tc-lever { position: absolute; pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+.tc svg { width: 100%; height: 100%; overflow: visible; }
+
+.tc-stick { left: max(14px, env(safe-area-inset-left)); bottom: 16px; width: 126px; height: 126px; }
+.tc-stick circle { fill: rgba(7, 29, 34, .58); stroke: #f7e3a0; stroke-width: 3; }
+.tc-stick path { fill: #f7e3a0; }
+.tc-stick i { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px; border-radius: 50%; background: #f7e3a0; border: 4px solid #0b2226; transition: transform .14s ease-out; }
+.tc-stick.held i { transition: none; background: #fff3c6; }
+
+.tc-wheel { left: max(14px, env(safe-area-inset-left)); bottom: 16px; width: 142px; height: 142px; border-radius: 50%; }
+.tc-wheel svg { border-radius: 50%; background: rgba(7, 29, 34, .5); }
+.tc-wheel circle { fill: none; stroke: #f7e3a0; stroke-width: 8; }
+.tc-wheel path { stroke: #f7e3a0; stroke-width: 5.5; stroke-linecap: round; }
+.tc-wheel .king { stroke: #ff69ae; stroke-width: 7.5; }
+.tc-wheel .hub { fill: #f7e3a0; stroke: none; }
+
+.tc-lever { right: max(14px, env(safe-area-inset-right)); bottom: 16px; width: 88px; height: 206px; border-radius: 6px; border: 3px solid #f7e3a0; background: linear-gradient(to top, rgba(255, 192, 90, .34) 0 44%, rgba(7, 29, 34, .72) 48% 52%, rgba(79, 214, 150, .3) 56% 71%, rgba(255, 125, 105, .34) 71%); background-color: rgba(7, 29, 34, .6); color: #fffaf0; font: 660 .8125rem/1 var(--font); }
+.tc-lever span { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; text-shadow: 0 1px 3px #071d22, 0 0 8px #071d22; }
+.tc-top { top: 9px; } .tc-low { bottom: 9px; }
+.tc-five { top: 29%; } .tc-five::before { content: ""; position: absolute; left: 0; right: 0; top: -6px; border-top: 2px dashed currentColor; opacity: .8; }
+.tc-mid { top: 50%; border-top: 3px solid #f7e3a0; }
+.tc-lever i { position: absolute; left: 50%; top: 50%; width: 98px; height: 38px; border-radius: 6px; background: #f7e3a0 linear-gradient(#0b2226, #0b2226) center / 42px 4px no-repeat; border: 3px solid #0b2226; transform: translate(-50%, -50%); }
+.tc-lever.held i { background-color: #fff3c6; }
+
+@media (max-width: 380px) { .tc-stick { width: 112px; height: 112px; } .tc-wheel { width: 126px; height: 126px; } .tc-lever { height: 184px; } }
+@media (max-height: 460px) { .tc-stick { width: 104px; height: 104px; } .tc-wheel { width: 116px; height: 116px; } .tc-lever { height: 158px; width: 78px; } .tc-lever i { width: 88px; height: 34px; } }
+.bare .tc { opacity: .8; }
+@media (prefers-reduced-motion: reduce) { .m-target { animation: none; } }
+/* Tablets held upright: the helm's dials sit along the bottom, so the wheel and lever ride above them */
+@media (min-width: 640px) and (max-width: 950px) and (min-height: 700px) { .tc-wheel, .tc-lever { bottom: 270px; } }
+@media (min-width: 640px) and (max-height: 460px) { .tc-wheel { width: 104px; height: 104px; left: max(10px, env(safe-area-inset-left)); } .tc-lever { right: max(10px, env(safe-area-inset-right)); } }

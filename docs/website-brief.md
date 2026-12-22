@@ -23,13 +23,15 @@ brief is the fuller reference behind it.
 - Bright, thick, high-contrast lines. Never dark blue sinking into black.
 - Drawings as vector where possible, so they stay sharp and load fast.
 - Illustrations labelled as illustrations of the pattern, not a real place.
-- Image provenance and licence are unstated: confirm rights or regenerate
-  before publishing, and record the outcome in the repo.
+- Image provenance: **resolved.** Every picture is rendered from our own 3D
+  model in `site/js/scene/`. No outside image is used.
 
 ## Pages and sections
 
-Single scrolling page is acceptable if sections are clearly anchored;
-separate pages only if load time or clarity demands it.
+**As built:** three pages in `site/`. A landing page pulls people in, a
+simulation page lets them roam the marina, and a research page holds the plan,
+specs, proposal and evidence. The 3D scene is heavy, so it loads only where it
+is used. Every section below is on one of the three.
 
 1. **Hero.** Berth name, "Every berth has to earn its place", headline
    numbers (240 in-water, 80 dry stack, 320 total, 225 car spaces, 3

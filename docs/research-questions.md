@@ -6,6 +6,9 @@ us. Nothing here is settled until it is calculated, surveyed or signed off.
 
 ## Useful first prototypes
 
+First versions of all three now run on the website in `site/`. What each one
+does and does not do yet is noted below.
+
 ### 1. Marina sizer
 
 Plain-language tool. In: berth count and boat-size mix. Out: water area,
@@ -17,6 +20,11 @@ staffing, capital cost range, running cost and income range.
 - Show every assumption next to its result. No hidden defaults.
 - Sensitivity built in: shift ten spaces between size bands, drop occupancy
   to 60%, move rent and build cost across their ranges.
+
+**Status: part built.** Measures water area, docks, fingers, piles, parking
+and buildings from the drawing, and gives a build-cost range at US prices
+(`build-cost.md`). Still missing: utility loads, staffing and running cost line
+by line, and any local price.
 
 ### 2. Layout checker
 
@@ -30,6 +38,9 @@ Checks a drawn layout before anyone falls in love with it:
 - Phase joints: Phase 1 must work alone; Phase 2 must bolt on without
   rebuilding Phase 1.
 
+**Status: built for the reference drawing.** It runs 19 checks
+(`layout-check.md`). It cannot yet read a layout drawn by someone else.
+
 ### 3. Proof ladder
 
 Every claim in the repo sits on a rung, labelled:
@@ -41,6 +52,9 @@ Every claim in the repo sits on a rung, labelled:
 
 The display website shows the ladder next to the numbers. See
 `website-brief.md`.
+
+**Status: in use.** Nothing in this repo has passed the second rung. Rungs 3
+and 4 need a real site.
 
 ## Site data needed before any real design
 
@@ -84,8 +98,15 @@ code would be worse than listing the question.
    seasonality, phase timing. In what order do we add them?
 9. What occupancy and rent break even at a real site, and how would we know
    early if demand is not coming?
-10. Image rights for the concept pictures: confirm provenance and licence,
-    or regenerate. Unstated at present.
+10. Image rights for the concept pictures: **resolved.** The old pictures are
+    not used. Every picture on the website is rendered from our own model in
+    `site/js/`, so no outside licence applies. See the README.
+11. Is there a site with water that is already calm? The cost estimate says
+    this matters more than any other choice.
+12. Does Shahid accept the changes the layout check suggests? They are listed
+    in `concept.md`.
+13. How are 240 berths split across the four piers? The drawing uses 70, 70, 48
+    and 52. The concept only fixed 140 for Piers A and B.
 
 Reply in issues. Findings go back to Shahid in small plain pieces, proof
 level stated, and his response returns as a comment.

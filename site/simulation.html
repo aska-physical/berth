@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Berth simulation</title>
+<meta name="claude:search" content="A 3D model of Berth, a concept marina with 240 berths on four piers. Walk the piers, fly over it, take a guided tour or bring a boat in from the sea. Move the tide, the weather, the build phases and the money, and see what the layout check found.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Walk, fly and steer through the Berth marina in 3D, and test the design as you go.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Walk the Berth marina in 3D">
+<meta property="og:description" content="Walk, fly and steer through the Berth marina in 3D, and test the design as you go. Concept only. No site is fixed.">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#071d22">
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/sim-controls.css">
+<link rel="stylesheet" href="css/simulation.css">
+</head>
+<body class="sim">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M3 1h6v30H3zM9 1h20v4H9zM9 14h20v4H9zM9 27h20v4H9z"/><path fill="var(--magenta)" d="M12 7.5h11.5l4.5 2-4.5 2H12z"/></svg>Berth</a>
+    <nav class="site-nav" aria-label="Pages"><a href="simulation.html" aria-current="page">Simulation</a><a href="research.html">Research</a></nav>
+  </div>
+  <p class="concept head-concept">Concept only. No site is fixed. Test figures.</p>
+</header>
+<main id="main" tabindex="-1">
+  <h1 class="sr">The Berth marina in 3D</h1>
+  <div id="stage"></div>
+  <div id="touch"></div>
+  <div id="bare" hidden><p class="concept">Concept only. No site is fixed. Test figures.</p><button type="button">Show controls</button></div>
+</main>
+<p id="live" class="sr" aria-live="polite"></p>
+<noscript><div class="load failed"><div class="load-text"><h2 class="load-title">The 3D marina needs JavaScript</h2><p>Turn it on to walk the piers, or go to the plan, which is all to scale.</p><p class="load-ways"><a class="btn" href="research.html#plan">Open the plan</a></p><p class="concept">Concept only. No site is fixed. Test figures.</p></div></div></noscript>
+<script type="module" src="js/sim/main.js"></script>
+</body>
+</html>

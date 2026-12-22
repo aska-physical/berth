@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><title>Scene harness</title>
+<style>html,body{margin:0;background:#000;height:100%}canvas{display:block;width:100vw;height:100vh}</style>
+<canvas id="c"></canvas>
+<script type="module">
+import { createWorld, MODULES } from '../site/js/scene/world.js';
+const q = new URLSearchParams(location.search);
+const num = (s) => s.split(',').map(Number);
+try {
+  const names = q.get('modules') ? q.get('modules').split(',') : MODULES;
+  const world = await createWorld({ canvas: document.getElementById('c'), quality: q.get('quality') || 'low', modules: names, state: JSON.parse(q.get('state') || '{}') });
+  const { THREE, scene, camera } = world;
+  if (!names.includes('sky')) {
+    scene.background = new THREE.Color('#9fc3cf');
+    scene.add(new THREE.HemisphereLight('#dfeef2', '#7a6f5a', 1.5));
+    const s = new THREE.DirectionalLight('#fff0d8', 3); s.position.set(-500, 620, 520); s.target.position.set(380, 0, 250);
+    s.castShadow = true; s.shadow.mapSize.set(4096, 4096); s.shadow.bias = -0.0006; s.shadow.normalBias = 0.6; Object.assign(s.shadow.camera, { left: -760, right: 760, top: 760, bottom: -760, near: 1, far: 2600 });
+    scene.add(s, s.target);
+  }
+  if (!names.includes('water')) {
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshStandardMaterial({ color: '#2d6470', roughness: 0.25 })); w.rotation.x = -Math.PI / 2; w.position.set(400, world.waterY(), 4500); w.receiveShadow = true; scene.add(w);
+  }
+  if (q.get('pos')) camera.position.set(...num(q.get('pos')));
+  if (q.get('fov')) { camera.fov = +q.get('fov'); camera.updateProjectionMatrix(); }
+  if (q.get('target')) camera.lookAt(...num(q.get('target')));
+  world.settle();
+  const n = +(q.get('frames') || 2);
+  const t0 = performance.now();
+  for (let i = 0; i < n; i++) { world.step(+(q.get('dt') || 0.05)); world.render(); }
+  world.renderer.info.autoReset = false; world.renderer.info.reset(); world.render();
+  window.__world = world;
+  window.__done = { ms: Math.round((performance.now() - t0) / n), calls: world.renderer.info.render.calls, triangles: world.renderer.info.render.triangles, geometries: world.renderer.info.memory.geometries, textures: world.renderer.info.memory.textures };
+} catch (e) { window.__done = { error: String(e && e.stack || e) }; }
+</script>

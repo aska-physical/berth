@@ -58,8 +58,14 @@ Several lines mean one weak season in one line does not sink the whole.
 - Dry stack racks and forklift; service yard lift and wash pad.
 - Permits, environmental work, insurance, storm design.
 
-No itemised build-cost breakdown exists yet. Producing one is a research
-task, not a pitch claim.
+- Quay wall, about 840 ft in the reference drawing. It was missing from this
+  list until the pattern was drawn.
+
+A first itemised desk estimate now exists: `build-cost.md`. **At US prices it
+does not support the $22,000,000 test figure on an open coast.** The low end
+there is about $50m. It is about $31m where the water is already calm, and about
+$26m if a tenant or partner also pays for the buildings. The test figure stays in
+the calculator as a starting point. It is not a cost.
 
 ## Three phases
 
@@ -69,8 +75,8 @@ gates, lights and cameras. A complete, working marina from day one, not half
 of one.
 
 **Phase 2 — Grow income.** Add 100 spaces to reach 240 (Piers C and D), dry
-stack for 80, 75 more car spaces to reach 225, service bays and the events
-lawn.
+stack for 80, 75 more car spaces to reach 225, the service yard with its boat
+lift and repair bays, and the events lawn.
 
 **Phase 3 — Only if proved.** 12 cabins or rooms, a bigger terrace, boat
 club and training, more electric vehicle and electric boat charging. Phase 3
@@ -112,15 +118,29 @@ Formulas, kept simple on purpose:
 seasonality, phase timing, itemised build cost. Any investor conversation
 must add those before a number is relied on.
 
+**Counted twice:** the 12 guest berths pay monthly rent here and nightly fees in
+other income. Taking that monthly rent out lowers 8.4% to 8.1%.
+
 **Bad-case test:** drop filled share to 60% and see whether the pattern still
-carries itself. Sensitivity questions for the team:
+carries itself. The return falls to 6.7%, before loan and tax.
+
+Sensitivity questions, with first answers from the model:
 
 - Which input moves the return most: rent, occupancy, other income, running
-  cost share, or build cost?
+  cost share, or build cost? *Build cost, then rent and occupancy together.
+  See `evidence.md`.*
 - What occupancy breaks even at local rents, once loan and tax are added?
+  *About 56% filled at the test figures, with 60% borrowed at 7.5% over 20 years
+  and 5% of income set aside for repairs. Tax is still missing.*
 - How much of "other income" is contracted lease rent, and how much is
-  hopeful spend?
-- What does Phase 1 alone return, before Phase 2 money is spent?
+  hopeful spend? *Partly answered. At one US port's rates the $900,000 is
+  reachable for the finished marina, and about a third of it could be one good
+  restaurant lease. Phase 1 alone looks closer to $400,000.*
+- What does Phase 1 alone return, before Phase 2 money is spent? *About
+  2.3% at the low US-price estimate on an open coast, and about 5% on calm
+  water with a tenant paying for the buildings. It is the weakest moment, because
+  it pays for the whole breakwater with 140 of the smaller boats. See
+  `build-cost.md`.*
 
 ## What must be proved first
 

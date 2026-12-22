@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Berth, a marina concept</title>
+<meta name="claude:search" content="Landing page for Berth, a concept for an efficient, repeatable marina. Scroll to fly in from the sea, watch the marina build itself in phases, and see the layout check and berth earnings painted on the water. It then leads to the 3D simulation and to the research, proposal, specs and costs.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Berth is a concept for a marina where every berth has to earn its place. Fly through it, then walk the 3D simulation or read the research behind it.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Berth, a marina concept">
+<meta property="og:description" content="Berth is a concept for a marina where every berth has to earn its place. Fly through it, then walk the 3D simulation or read the research behind it.">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#071d22">
+<link rel="icon" href="assets/mark.svg">
+<link rel="preload" href="fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/landing.css">
+<script type="module" src="js/landing/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head on-sky" id="head"><div class="wrap"><a class="brand" href="index.html" aria-current="page"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M3 1h6v30H3zM9 1h20v4H9zM9 14h20v4H9zM9 27h20v4H9z"/><path fill="var(--magenta)" d="M12 7.5h11.5l4.5 2-4.5 2H12z"/></svg> Berth</a>
+<nav class="site-nav" aria-label="Pages"><a href="simulation.html">Simulation</a><a href="research.html">Research</a></nav></div></header>
+
+<main id="main">
+<div class="flight" id="flight">
+
+  <section class="leg hero" id="top" data-pass="hero" aria-labelledby="h-top">
+    <picture class="still">
+      <source media="(max-aspect-ratio: 9/10)" srcset="assets/shots/flight-hero-tall.jpg">
+      <img src="assets/shots/flight-hero.jpg" width="1920" height="1080" fetchpriority="high" alt="The marina at golden hour, seen from low over the sea. Two lights mark the one entrance in the breakwater, with boats and piers inside.">
+    </picture>
+    <div class="hero-copy wrap">
+      <div class="hero-top">
+        <h1 id="h-top">Every berth has to earn its place.</h1>
+        <p class="hero-line">A marina you can walk through before anyone builds it.</p>
+        <p class="actions"><a class="btn" href="simulation.html">Walk the marina</a> <a class="btn line" href="research.html">Read the research</a></p>
+      </div>
+      <div class="hero-foot">
+        <dl class="counts">
+          <div><dt>berths on the water</dt><dd data-fig="inWater">240</dd></div>
+          <div><dt>in dry stack</dt><dd data-fig="dryStack">80</dd></div>
+          <div><dt>boats in all</dt><dd data-fig="totalBoats">320</dd></div>
+          <div><dt>car spaces</dt><dd data-fig="carSpaces">225</dd></div>
+          <div><dt>phases</dt><dd data-fig="phases">3</dd></div>
+        </dl>
+        <p class="concept">Concept only. No site is fixed. These are test figures.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="leg" id="entrance" aria-labelledby="h-entrance">
+    <picture class="still"><source media="(max-aspect-ratio: 9/10)" srcset="assets/shots/flight-entrance-tall.jpg"><img src="assets/shots/flight-entrance.jpg" width="1920" height="1080" loading="lazy" alt="The entrance, a gap between two rock breakwaters with a light on each end."></picture>
+    <div class="pass" data-pass="entrance"><div class="hold to-right low"><div class="copy">
+      <h2 id="h-entrance">One way in.</h2>
+      <p>A curved breakwater wraps the basin and leaves one gap, <span data-fig="gap">106</span> ft of clear water. Two boats can pass, even at low tide. The gap opens along the shore, so the sea does not run straight in.</p>
+      <p>Now the wind gets up. Outside turns rough. Inside, the boats sit still.</p>
+      <p class="concept">Drawn to show the idea. How calm it really stays takes wave data from a real site.</p>
+    </div></div></div>
+  </section>
+
+  <section class="beat" id="phases" aria-labelledby="h-phases">
+    <div class="leg">
+      <picture class="still"><source media="(max-aspect-ratio: 9/10)" srcset="assets/shots/flight-empty-tall.jpg"><img src="assets/shots/flight-empty.jpg" width="1920" height="1080" loading="lazy" alt="The same bay with nothing built: open sea, a beach and grass hills."></picture>
+      <div class="pass" data-pass="empty"><div class="hold low"><div class="copy">
+        <h2 id="h-phases">Build only what has been proved.</h2>
+        <p>So take it all away and start with an empty shore. Each stage has to prove itself before the next money is spent.</p>
+      </div></div></div>
+    </div>
+    <div class="leg">
+      <picture class="still"><source media="(max-aspect-ratio: 9/10)" srcset="assets/shots/flight-phase1-tall.jpg"><img src="assets/shots/flight-phase1.jpg" width="1920" height="1080" loading="lazy" alt="Phase 1: the breakwater, two piers and the clubhouse. The east half of the basin is still open water."></picture>
+      <div class="pass" data-pass="phase1"><div class="hold low"><div class="copy phase">
+        <h3><span class="phase-n">Phase 1</span> Open the doors</h3>
+        <p>Breakwater, Piers A and B, clubhouse, restaurant, shop and fuel. A complete, working marina from day one, not half of one.</p>
+        <p class="sum"><span><b data-fig="p1Berths">140</b> berths</span> <span><b data-fig="p1Cars">150</b> cars</span></p>
+        <p>On its own it earns the least. On an open coast it returns about <span data-fig="p1Low">2.3%</span> a year on our low build cost, and <span data-fig="p1Mid">1.4%</span> on the middle one.</p>
+      </div></div></div>
+    </div>
+    <div class="leg">
+      <picture class="still"><source media="(max-aspect-ratio: 9/10)" srcset="assets/shots/flight-phase2-tall.jpg"><img src="assets/shots/flight-phase2.jpg" width="1920" height="1080" loading="lazy" alt="Phase 2: four piers full of boats, with the dry stack and service yard on land."></picture>
+      <div class="pass" data-pass="phase2"><div class="hold low"><div class="copy phase">
+        <h3><span class="phase-n">Phase 2</span> Grow income</h3>
+        <p>Piers C and D, dry stack, repair bays and a lawn for events. It bolts on. Nothing from Phase 1 is rebuilt.</p>
+        <p class="sum"><span><b data-fig="p2Berths">240</b> berths</span> <span><b data-fig="p2Stack">80</b> in dry stack</span> <span><b data-fig="p2Cars">225</b> cars</span></p>
+      </div></div></div>
+    </div>
+    <div class="leg">
+      <picture class="still"><source media="(max-aspect-ratio: 9/10)" srcset="assets/shots/flight-phase3-tall.jpg"><img src="assets/shots/flight-phase3.jpg" width="1920" height="1080" loading="lazy" alt="Phase 3: a row of small cabins beside the lawn, and a bigger terrace in front of the clubhouse."></picture>
+      <div class="pass" data-pass="phase3"><div class="hold low"><div class="copy phase">
+        <h3><span class="phase-n">Phase 3</span> Only if proved</h3>
+        <p>Twelve cabins, a bigger terrace, a boat club. None of it is in the headline numbers or the money model.</p>
+      </div></div></div>
+    </div>
+  </section>
+
+  <section class="leg" id="earns" aria-labelledby="h-earns">
+    <picture class="still"><source media="(max-aspect-ratio: 9/10)" srcset="assets/shots/flight-earnings-tall.jpg"><img src="assets/shots/flight-earnings.jpg" width="1920" height="1080" loading="lazy" alt="The four piers from above. Each berth is coloured by the rent it earns for the water it uses; the small berths on Pier A are brightest."></picture>
+    <div class="pass" data-pass="earns"><div class="hold"><div class="copy">
+      <h2 id="h-earns">Which berth earns most?</h2>
+      <p>It depends what the site is short of. Charge every boat by its length, then count what its berth uses up.</p>
+      <dl class="versus">
+        <div><dt>Short of water? <strong>Small boats earn more.</strong></dt>
+          <dd><b data-fig="waterSmall">$9.88</b> against <span data-fig="waterBig">$5.85</span> a year for each square foot of water</dd></div>
+        <div><dt>Short of pier? <strong>Big boats earn more.</strong></dt>
+          <dd><b data-fig="pierBig">$53.15</b> against <span data-fig="pierSmall">$46.50</span> a month for each foot of pier</dd></div>
+      </dl>
+      <p class="concept">Berths up to 30 ft against 51 ft and over. Test rents.</p>
+    </div></div></div>
+  </section>
+
+  <section class="leg" id="checked" aria-labelledby="h-checked">
+    <picture class="still"><source media="(max-aspect-ratio: 9/10)" srcset="assets/shots/flight-lanes-tall.jpg"><img src="assets/shots/flight-lanes.jpg" width="1920" height="1080" loading="lazy" alt="The layout check drawn on the water: the lanes between the piers, with their measured widths, and the 135 ft circle the biggest boat needs to turn."></picture>
+    <div class="pass" data-pass="checked"><div class="hold to-right"><div class="copy">
+      <h2 id="h-checked">We checked our own drawing.</h2>
+      <p><span data-fig="checks">19</span> checks, measured on the marina you are looking at and held against published guidance.</p>
+      <ul class="tally" id="tally">
+        <li class="pass-s"><b>5</b> <span>hold</span></li>
+        <li class="tight-s"><b>8</b> <span>are tight</span></li>
+        <li class="change-s"><b>3</b> <span>say change it</span></li>
+        <li class="site-s"><b>3</b> <span>need a site</span></li>
+      </ul>
+      <p>It caught us out. Our first breakwater pinched the water at the end of Pier A, so we moved it. A <span data-fig="headroom">180</span> ft circle fits there now, and the biggest boat needs <span data-fig="headNeed">135</span> to turn.</p>
+    </div></div></div>
+  </section>
+
+  <section class="leg" id="cost" aria-labelledby="h-cost">
+    <picture class="still"><source media="(max-aspect-ratio: 9/10)" srcset="assets/shots/flight-night-tall.jpg"><img src="assets/shots/flight-night.jpg" width="1920" height="1080" loading="lazy" alt="The marina at night. Lamps along the piers and the clubhouse windows light the water."></picture>
+    <div class="pass" data-pass="cost"><div class="hold"><div class="copy wide">
+      <h2 id="h-cost">The number that has to change.</h2>
+      <p>Our test figure says <strong data-fig="test">$22m</strong> to build. Then we priced the drawing with published US rates. It does not hold up.</p>
+      <ul class="bars" id="bars" aria-label="Build cost, desk estimates in US dollars">
+        <li class="is-test" data-bar="test" style="--w:26.5%"><span>Our test figure</span><i></i><b data-fig="test">$22m</b></li>
+        <li data-bar="tenant.low" style="--w:30.8%"><span>Calm water, partner pays for the buildings, low end</span><i></i><b data-fig="tenant.low">$26m</b></li>
+        <li data-bar="tenant.mid" style="--w:53.6%"><span>Calm water, partner pays for the buildings, middle case</span><i></i><b data-fig="tenant.mid">$45m</b></li>
+        <li data-bar="open.low" style="--w:59.6%"><span>Open coast, low end</span><i></i><b data-fig="open.low">$50m</b></li>
+        <li data-bar="open.mid" style="--w:100%"><span>Open coast, middle case</span><i></i><b data-fig="open.mid">$83m</b></li>
+      </ul>
+      <p>Only calm water and a partner who pays get near <span data-fig="test">$22m</span>, and only at the low end. So the first design decision is the site.</p>
+      <p class="concept">Desk estimates from US prices and allowances of our own, not a quote.</p>
+    </div></div></div>
+  </section>
+  <div class="tail" aria-hidden="true"></div>
+</div>
+
+<div class="ground">
+  <section class="land doors" aria-label="Where to go next">
+    <div class="door sim">
+      <div class="door-pic"><img src="assets/shots/dock.jpg" width="1920" height="1080" loading="lazy" alt="Standing on a floating pier between moored boats."></div>
+      <div class="wrap door-text">
+        <h2 class="wet"><a href="simulation.html">Simulation</a></h2>
+        <div class="door-side">
+          <p class="lead">Walk the piers, fly over them, or take the wheel.</p>
+          <ul class="todo">
+            <li><a href="simulation.html#helm">Bring a boat in</a> from the sea to a guest berth</li>
+            <li><a href="simulation.html#pierA">Pull a flex finger</a> and turn two small berths into one wide one</li>
+            <li><a href="simulation.html#stack">Phone for your boat</a> and watch the forklift fetch it</li>
+            <li><a href="simulation.html#tide">Drop the tide</a> and see the gangway tip</li>
+          </ul>
+          <a class="btn" href="simulation.html">Walk the marina</a>
+        </div>
+      </div>
+    </div>
+    <div class="door res wrap">
+      <div class="door-text">
+        <h2 class="dry"><a href="research.html">Research</a></h2>
+        <p class="lead">The plan, the money and what we got wrong, with the working shown.</p>
+        <ul class="ledger">
+          <li><a href="research.html#plan">Plan</a> <span>Every zone, drawn to scale</span></li>
+          <li><a href="research.html#calculator">Calculator</a> <span>Starts on the test figures. Move them.</span></li>
+          <li><a href="research.html#check">Layout check</a> <span>All <span data-fig="checks">19</span> results and what to fix</span></li>
+          <li><a href="research.html#evidence">Evidence</a> <span><span data-fig="sources">97</span> findings gathered by AI, each with its source</span></li>
+          <li><a href="research.html#files">Downloads</a> <span>Proposal, specs and berth schedule</span></li>
+        </ul>
+        <a class="btn" href="research.html">Read the research</a>
+      </div>
+      <figure class="chart">
+        <img src="assets/shots/flight-chart.jpg" width="1500" height="1200" loading="lazy" alt="The marina drawn from straight above, with the width of the entrance and of each lane between the piers marked in feet.">
+        <figcaption>From the layout check. Lane and entrance widths in feet, measured on the drawing.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band prove" aria-labelledby="h-prove">
+    <div class="wrap">
+      <div class="prove-head">
+        <h2 id="h-prove">What has to be proved first</h2>
+        <p class="lead">Six things only a real site can answer. Until they are answered, this is a pattern to test and nothing more.</p>
+        <p><a class="btn line" href="research.html#proof">See the proof ladder</a></p>
+      </div>
+      <ul class="six">
+        <li class="wet"><b>Depth</b> <span>A survey, and how much dredging it needs</span></li>
+        <li class="wet"><b>Wind, waves and flood</b> <span>What the sea does there in a bad year</span></li>
+        <li><b>Permits and water rights</b> <span>Whether anyone may build it at all</span></li>
+        <li><b>Demand</b> <span>Local boats, waiting lists, rival marinas and their rents</span></li>
+        <li><b>Ground and services</b> <span>Soil, power, water, sewage and a road</span></li>
+        <li><b>Insurance and storms</b> <span>The price of cover, and a plan for the big one</span></li>
+      </ul>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer class="site-foot"><div class="wrap cols">
+  <div>
+    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M3 1h6v30H3zM9 1h20v4H9zM9 14h20v4H9zM9 27h20v4H9z"/><path fill="var(--magenta)" d="M12 7.5h11.5l4.5 2-4.5 2H12z"/></svg> Berth</a>
+    <p class="small caveat">Concept only. No site is fixed. Every figure is a test figure. Nothing here is a site design, a quote, an investment promise or approved for construction.</p>
+  </div>
+  <ul>
+    <li><a href="simulation.html">Simulation</a></li>
+    <li><a href="research.html">Research</a></li>
+    <li><a href="research.html#calculator">Calculator</a></li>
+    <li><a href="research.html#check">Layout check</a></li>
+    <li><a href="research.html#files">Downloads</a></li>
+  </ul>
+  <ul>
+    <li><a href="https://github.com/aska-physical/berth">Project on GitHub</a></li>
+    <li><a href="https://github.com/aska-physical/berth/issues">Ask a question or reply</a></li>
+  </ul>
+</div></footer>
+</body>
+</html>
