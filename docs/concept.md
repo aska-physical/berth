@@ -10,6 +10,10 @@ the promenade.
 Concept only. No site is fixed. Every dimension below is a reference pattern
 to test, not a site design.
 
+The pattern has now been drawn to scale and tested. Results are in
+`layout-check.md`. Changes it suggests are listed at the end of this page,
+waiting for Shahid.
+
 ## Headline numbers
 
 | Item | Reference figure |
@@ -18,7 +22,7 @@ to test, not a site design.
 | Dry stack spaces | 80 |
 | Total boats | 320 |
 | Car spaces | 225 |
-| Guest spaces | 12, near the restaurant |
+| Guest spaces | 12, near the restaurant, counted inside the 240 |
 | Flex fingers | 20, removable |
 | Restaurant seats | About 140 inside, 80 on the terrace |
 | Build phases | 3 |
@@ -38,7 +42,9 @@ to test, not a site design.
   for a boat to queue without blocking a fairway.
 - **Cars behind, boats in front.** Parking behind the clubhouse keeps the
   water edge for people walking. Dry stack behind the parking keeps forklift
-  movements away from restaurant guests.
+  movements away from restaurant guests. The forklift needs its own lane to
+  the water. The drawing puts it past the end of the promenade, so it never
+  crosses the walk.
 - **Promenade as the spine.** One clear walking route links entrance,
   clubhouse, pier gates and guest berths. Service vehicles use a separate
   route where the site allows; to confirm per site.
@@ -63,13 +69,20 @@ fairways. The reference mix:
 - **12 guest spaces** near the restaurant serve visiting boats, who also buy
   food, fuel and shop goods.
 - **20 removable flex fingers** let the mix change as the local fleet
-  changes, without rebuilding a pier. Two small spaces can become one large
-  space, and back again.
+  changes, without rebuilding a pier. Two small spaces can become one wide
+  space, and back again. Wide, not long: with the finger out, a Pier A space
+  is 28 ft wide but still suits boats only up to about 33 ft. That fits a
+  catamaran, not a bigger yacht.
 - **Fairway width about 1.5 times the longest boat on the pier.** A starting
-  rule to test in the layout checker, not a code claim.
+  rule to test in the layout checker, not a code claim. Tested since: it meets
+  published guidance for motor boats and falls short of the 1.75 times asked
+  for sailing boats. See `layout-check.md`.
 
-Open question for the team: what local fleet data should set this mix, and
-how sensitive is income to shifting ten spaces between size bands?
+Open question for the team: what local fleet data should set this mix? How
+sensitive income is to shifting ten spaces between bands can now be tried on
+the website, and the answer depends on what is scarce. If rent goes by boat
+length, small boats earn most per square foot of water and large boats earn
+most per foot of pier.
 
 ## Floating docks
 
@@ -101,9 +114,11 @@ questions, not settled here. See `research-questions.md`.
 - Lighting for safe night walking without glare onto boats; levels and
   fittings to confirm.
 - Fire points at pier gates; hydrant or standpipe provision per local code,
-  to confirm.
+  to confirm. Published guidance asks for fire points all along a pier this
+  long, not only at the gate. See the proposed changes below.
 - Utility sizing (peak electrical load, water demand, sewage) is not yet
-  calculated. It belongs in the sizer.
+  calculated. It belongs in the sizer, which so far covers quantities and
+  build cost only.
 
 ## Land side
 
@@ -126,6 +141,25 @@ questions, not settled here. See `research-questions.md`.
 - **Service yard.** Boat lift, wash pad with an oil trap, and repair bays
   leased to trades. Dirty work stays in one contained place, away from food
   and swimming-clean water.
+
+## Changes the layout check suggests
+
+Not adopted yet. Each one waits for Shahid's answer.
+
+1. **Fire points along every pier**, not only at the gates.
+2. **A second way off each pier**: boarding ladders and life rings all the
+   way along, and a rescue-boat plan. If a boat near the gate burns, people
+   further out are cut off.
+3. **Five accessible berths**, named now. Four at the shore end of Pier B in
+   Phase 1, one on Pier D in Phase 2.
+4. **Wider small berths**, 14 and 15 ft, if the local fleet is mostly motor
+   boats.
+5. **Wider lanes**, 1.75 times boat length, if sailing boats are expected. The
+   breakwater grows by about 2.5%.
+6. **A tighter breakwater.** The curve holds about twice the water the berths
+   need.
+
+Reasons, measurements and sources: `layout-check.md`.
 
 ## What is not fixed
 

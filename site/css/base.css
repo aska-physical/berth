@@ -1,0 +1,139 @@
+/* Berth: shared look.
+   Taken from the marina's own paperwork, the nautical chart. Water is dark, land
+   is chart buff, notes are chart magenta. On a chart, names of water things are
+   set in italic and land things in roman; this site does the same (.wet / .dry). */
+
+@font-face { font-family: Archivo; src: url(../fonts/archivo-latin-standard-normal.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: swap; }
+@font-face { font-family: Archivo; src: url(../fonts/archivo-latin-standard-italic.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-style: italic; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --sea: #0b2a30;
+  --sea-deep: #071d22;
+  --sea-lift: #14404a;
+  --buff: #f7e3a0;
+  --buff-deep: #ecd27f;
+  --ink: #0b2226;        /* text on buff */
+  --ink-soft: #3d4f45;
+  --text: #f6f0dc;       /* text on sea */
+  --text-soft: #b4cccb;
+  --shoal: #8fdbe8;      /* bright line on sea */
+  --magenta: #ff69ae;    /* chart notes, on sea */
+  --magenta-ink: #a90d5f;/* chart notes, on buff */
+  --rule: rgba(143, 219, 232, .3);
+  --rule-ink: rgba(11, 34, 38, .28);
+  /* chart series, validated on --sea for colour-blind separation, fixed order */
+  --c1: #2fa9c4; --c2: #e8538f; --c3: #c08f00; --c4: #6f8cf0;
+  /* status, never used for a series, always with a word beside it */
+  --ok: #4fd696; --watch: #ffc05a; --bad: #ff7d69;
+  --gutter: max(5vw, 18px);
+  --wide: 1240px;
+  --radius: 6px;
+  --font: Archivo, "Helvetica Neue", Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 132px; }
+body { margin: 0; background: var(--sea); color: var(--text); font: 400 1.0625rem/1.58 var(--font); overflow-x: clip; }
+img, svg, canvas, video { max-width: 100%; display: block; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, table, blockquote, fieldset { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+fieldset { border: 0; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1.5px; }
+
+h1, h2, .display { font-weight: 780; font-stretch: 122%; line-height: 1.02; letter-spacing: -.018em; text-wrap: balance; }
+h1 { font-size: clamp(2.3rem, 6.1vw, 5.1rem); }
+h2 { font-size: clamp(1.75rem, 3.5vw, 2.9rem); }
+h3 { font-size: 1.22rem; line-height: 1.22; font-weight: 680; font-stretch: 108%; text-wrap: balance; }
+h4 { font-size: 1.0625rem; font-weight: 680; }
+p { text-wrap: pretty; max-width: 66ch; }
+strong { font-weight: 680; }
+small, .small { font-size: .875rem; line-height: 1.5; }
+.soft { color: var(--text-soft); }
+.wet { font-style: italic; }
+.dry { font-style: normal; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+.lead { font-size: clamp(1.13rem, 1.6vw, 1.34rem); line-height: 1.48; }
+
+.wrap { width: 100%; max-width: calc(var(--wide) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.band { padding-block: clamp(56px, 8vw, 116px); }
+.land { background: var(--buff); color: var(--ink); --rule: var(--rule-ink); --text: var(--ink); --text-soft: var(--ink-soft); --magenta: var(--magenta-ink); }
+
+/* Focus is always visible, on both grounds */
+:focus-visible { outline: 3px solid var(--magenta); outline-offset: 3px; border-radius: 3px; }
+.skip { position: absolute; left: 12px; top: -80px; z-index: 100; background: var(--buff); color: var(--ink); padding: 12px 18px; font-weight: 680; }
+.skip:focus { top: 12px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .55em; min-height: 48px; padding: .7em 1.25em; border: 2px solid transparent; border-radius: var(--radius); background: var(--buff); color: var(--ink); font: 680 1rem/1.15 var(--font); font-stretch: 106%; text-decoration: none; cursor: pointer; transition: background-color .16s, color .16s, border-color .16s; }
+.btn:hover { background: #fff3c6; }
+.btn:active { transform: translateY(1px); }
+.btn.line { background: transparent; color: var(--text); border-color: currentColor; }
+.btn.line:hover { background: var(--text); color: var(--sea); border-color: var(--text); }
+.land .btn { background: var(--ink); color: var(--buff); }
+.land .btn:hover { background: #17454d; }
+.land .btn.line { background: transparent; color: var(--ink); }
+.land .btn.line:hover { background: var(--ink); color: var(--buff); }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+/* Header */
+.site-head { position: sticky; top: 0; z-index: 50; background: var(--sea-deep); }
+.site-head .wrap { display: flex; align-items: center; gap: 12px clamp(14px, 2.6vw, 34px); min-height: 64px; }
+[hidden] { display: none !important; }
+.brand { display: inline-flex; align-items: center; min-height: 44px; gap: 11px; font-weight: 820; font-stretch: 125%; font-size: 1.28rem; letter-spacing: -.02em; text-decoration: none; }
+.brand svg { width: 27px; height: 27px; }
+.site-nav { display: flex; gap: clamp(4px, 1.2vw, 14px); margin-left: auto; }
+.site-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; text-decoration: none; font-weight: 560; border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
+.site-nav a:hover { border-bottom-color: var(--rule); }
+.site-nav a[aria-current] { border-bottom-color: var(--buff); }
+
+/* Two-way switch: plain words / engineering */
+.switch { display: inline-flex; border: 1.5px solid var(--rule); border-radius: var(--radius); overflow: hidden; }
+.switch button { min-height: 42px; padding: 0 14px; border: 0; background: transparent; color: var(--text); font: 600 .9375rem/1 var(--font); cursor: pointer; }
+.switch button[aria-pressed="true"] { background: var(--buff); color: var(--ink); }
+.land .switch button[aria-pressed="true"] { background: var(--ink); color: var(--buff); }
+.switch button:focus-visible { outline-offset: -4px; }
+[data-view="plain"] .eng, [data-view="engineering"] .plain-only { display: none !important; }
+
+/* Concept label: appears wherever numbers do */
+.concept { display: inline-flex; gap: .6em; align-items: baseline; font-size: .9375rem; line-height: 1.4; color: var(--text); }
+.concept::before { content: ""; flex: none; width: .72em; height: .72em; border: 2px solid var(--magenta); transform: rotate(45deg) translate(-.02em, .06em); }
+
+/* Proof rung marker: four bars, filled up to the rung reached */
+.proof { display: inline-flex; align-items: center; gap: .5em; font-size: .875rem; font-weight: 600; white-space: nowrap; }
+.proof i { display: inline-flex; flex-direction: column-reverse; gap: 2px; width: 15px; }
+.proof i b { height: 3px; background: currentColor; opacity: .26; }
+.proof i b.on { opacity: 1; background: var(--magenta); }
+
+/* Tables */
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 1rem; }
+th, td { text-align: left; vertical-align: top; padding: 11px 16px 11px 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 640; }
+thead th { font-size: .9375rem; color: var(--text-soft); font-weight: 560; vertical-align: bottom; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums lining-nums; }
+
+/* Sliders */
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; --p: 50%; }
+input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--track-on, var(--buff)) var(--p), var(--rule) var(--p)); }
+input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--track-on, var(--buff)) var(--p), var(--rule) var(--p)); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%; background: var(--track-on, var(--buff)); border: 5px solid var(--sea); box-shadow: 0 0 0 2px var(--track-on, var(--buff)); }
+input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--track-on, var(--buff)); border: 5px solid var(--sea); box-shadow: 0 0 0 2px var(--track-on, var(--buff)); }
+.land input[type="range"] { --track-on: var(--ink); }
+.land input[type="range"]::-webkit-slider-thumb { border-color: var(--buff); }
+.land input[type="range"]::-moz-range-thumb { border-color: var(--buff); }
+
+/* Footer */
+.site-foot { background: var(--sea-deep); padding-block: clamp(40px, 6vw, 72px); }
+.site-foot .cols { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)); gap: 34px clamp(24px, 5vw, 72px); }
+.site-foot li a { display: inline-block; padding: 6px 0; }
+@media (max-width: 720px) { .site-foot .cols { grid-template-columns: minmax(0, 1fr); } }
+
+@media (max-width: 600px) {
+  .site-head .wrap { min-height: 58px; }
+  .site-nav a { padding: 0 7px; font-size: .9688rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
