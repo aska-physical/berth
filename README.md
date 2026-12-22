@@ -41,7 +41,10 @@ Neither needs anything installed. The tools that open a browser do
 (`npm run check`, `npm run pictures`, `npm run sync`). Before those, run
 `npm install` and `npx playwright install chromium` once.
 
-Any static host will serve the `site/` folder as it is.
+Live at https://aska-physical.github.io/berth/. A push to `main` that
+touches `site/` republishes it through
+[the Pages workflow](.github/workflows/pages.yml). Any other static host
+will also serve the `site/` folder as it is.
 
 ## The reference design at a glance
 
