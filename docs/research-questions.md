@@ -1,0 +1,91 @@
+# Research questions — what to prove, and how
+
+Plain words first. The pattern looks efficient. Now prove it with numbers,
+check the layout like an engineer, and list what only a real site can tell
+us. Nothing here is settled until it is calculated, surveyed or signed off.
+
+## Useful first prototypes
+
+### 1. Marina sizer
+
+Plain-language tool. In: berth count and boat-size mix. Out: water area,
+dock and finger lengths, gangways, utility loads, parking, building areas,
+staffing, capital cost range, running cost and income range.
+
+- Start from the reference mix in `concept.md` and the calculator in
+  `investor-pitch.md`.
+- Show every assumption next to its result. No hidden defaults.
+- Sensitivity built in: shift ten spaces between size bands, drop occupancy
+  to 60%, move rent and build cost across their ranges.
+
+### 2. Layout checker
+
+Checks a drawn layout before anyone falls in love with it:
+
+- Fairway width against the longest boat on each pier (starting rule: about
+  1.5 times boat length).
+- Turning room at pier ends and at the entrance.
+- Dock and finger spacing, guest berth access, fuel queue clear of fairways.
+- Fire and service access, gangway slopes across the tide range.
+- Phase joints: Phase 1 must work alone; Phase 2 must bolt on without
+  rebuilding Phase 1.
+
+### 3. Proof ladder
+
+Every claim in the repo sits on a rung, labelled:
+
+1. **Assumed** — test figures, reference dimensions, starting rules.
+2. **Calculated** — sizer and checker outputs with stated inputs.
+3. **Site-proved** — survey, wave and depth data, local demand evidence.
+4. **Signed off** — licensed engineering, environmental consent, permits.
+
+The display website shows the ladder next to the numbers. See
+`website-brief.md`.
+
+## Site data needed before any real design
+
+- Depth survey and dredging need; tide range; currents.
+- Wind, wave and flood behaviour; storm history and design event.
+- Soil and ground conditions for buildings, dry stack and piles.
+- Services: power capacity, water, sewage, road access, drainage.
+- Local fleet: boat sizes, ownership trend, waiting lists, rival marinas and
+  their rents and occupancy.
+- Land and water rights, lease or purchase terms, planning status.
+
+## Codes, permits and consent, to confirm per site
+
+- Navigation rules and entrance marking.
+- Environmental consent, habitat, water quality, dredging disposal.
+- Building, fire and accessibility codes for clubhouse, gangways and piers.
+- Fuel storage and dispensing rules; pump-out and waste rules.
+- Insurance requirements and storm design standards.
+- Employment, food, alcohol and events licensing for tenants.
+
+No code is cited here because no country or site is fixed. Citing the wrong
+code would be worse than listing the question.
+
+## Open questions for the team
+
+1. What local fleet data should set the boat-size mix, and how often should
+   flex fingers move?
+2. Which dock module material and connection system gives the lowest whole
+   life cost, including storm damage and replacement?
+3. Pile guides: spacing, embedment and inspection routine for a given soil
+   and wave climate?
+4. Utility sizing: peak electrical load with charging, water demand, sewage
+   and pump-out capacity at 240 plus 80 boats?
+5. Breakwater form: curved fixed structure, floating attenuator, or hybrid,
+   and at what wave height does the answer change?
+6. Dry stack economics: rent, launch charge, forklift size and staffing
+   against in-water rent?
+7. Tenant model: lease lengths, sales-share terms, fit-out split for
+   restaurant and shop?
+8. Money model gaps: loan, tax, depreciation, reserves, ramp-up,
+   seasonality, phase timing. In what order do we add them?
+9. What occupancy and rent break even at a real site, and how would we know
+   early if demand is not coming?
+10. Image rights for the concept pictures: confirm provenance and licence,
+    or regenerate. Unstated at present.
+
+Reply in issues. Findings go back to Shahid in small plain pieces, proof
+level stated, and his response returns as a comment.
