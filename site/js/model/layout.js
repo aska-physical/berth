@@ -186,17 +186,18 @@ export function buildLayout(o = {}) {
     { x: xE, z: -14 },
     { x: xE + 14, z: zIn * 0.28 },
     { x: xE + 12, z: zIn * 0.52 },
-    { x: xE - 8, z: zIn * 0.675 },
+    { x: xE - 7, z: zIn * 0.663 },
   ];
   const main = sampleCurve(mainCtrl);
   const spur = sampleCurve(spurCtrl);
   const a = main[main.length - 1];
   const b = spur[spur.length - 1];
   const gap = Math.hypot(a.x - b.x, a.z - b.z);
-  const navDepth = 8; // channel width is measured where a deep-keeled boat still floats
-  const navHalf = ASSUMED.breakwaterCrestWidth / 2 + (ASSUMED.breakwaterCrest + navDepth) * ASSUMED.breakwaterSlope;
+  // The rock spreads out under water, so clear water is measured where there is
+  // still 8 ft of it at low water, not at the edge you can see.
+  const navHalf = ASSUMED.breakwaterCrestWidth / 2 + (ASSUMED.breakwaterCrest + ASSUMED.tideRange + ASSUMED.navDepth) * ASSUMED.breakwaterSlope;
   const breakwater = {
-    main, spur, half,
+    main, spur, half, navHalf,
     crest: ASSUMED.breakwaterCrest, crestWidth: ASSUMED.breakwaterCrestWidth, slope: ASSUMED.breakwaterSlope,
     length: main[main.length - 1].s + spur[spur.length - 1].s,
     entrance: { a: { x: a.x, z: a.z }, b: { x: b.x, z: b.z }, mid: { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }, gap, width: gap - 2 * navHalf },
@@ -237,10 +238,13 @@ export function buildLayout(o = {}) {
   const stack = rect(parking.x1 + 30, parking.z0 - 8, 132, 130, { phase: 2, bays: 10, tiers: 4, sides: 2, bayWidth: 12, rackDepth: 32, aisle: 66 });
   const lane = rect(laneX - 16, stack.z0, 32, -stack.z0, { phase: 1 });
   const launch = { x: laneX, z: 0, length: 40, phase: 2 };
-  const yard = rect(laneX + 26, -210, Math.max(120, xE - 30 - laneX - 26), 184, { phase: 1, bays: 4 });
+  const yard = rect(laneX + 26, -210, Math.max(120, xE - 30 - laneX - 26), 184, { phase: 2, bays: 4 });
   const lift = { x: laneX + 62, z: 0, gap: 24, length: 46, phase: 2 };
   const cabins = Array.from({ length: 12 }, (_, i) => rect(-26 + (i % 4) * 29, -196 - Math.floor(i / 4) * 44, 18, 26, { phase: 3 }));
   const road = { main: { x: parking.x0 - 20, z0: parking.z0 - 60, z1: lawn.z0 - 14, w: 24 }, service: { x: laneX, z0: parking.z0 - 60, z1: 0, w: 32 }, back: { z: parking.z0 - 60, x0: parking.x0 - 60, x1: xE } };
+
+  fuel.toTerrace = Math.hypot(fuel.x - terrace.x1, fuel.z0 - terrace.z1);
+  fuel.toEntrance = Math.hypot(fuel.x - breakwater.entrance.mid.x, fuel.z1 - breakwater.entrance.mid.z);
 
   return {
     units: 'ft', factor, piers, berths, fairways, fuel, breakwater, basin,
@@ -248,6 +252,30 @@ export function buildLayout(o = {}) {
     land: { promenade, clubhouse, terrace, shop, lawn, parking, stack, lane, launch, yard, lift, cabins, road },
     bounds: { x0: main.reduce((m, q) => Math.min(m, q.x), 0) - half, x1: xE + half + 20, z0: parking.z0 - 90, z1: Math.max(...main.map((q) => q.z)) + half },
   };
+}
+
+/**
+ * The widest circle a boat can turn in off each pier end: clear of every berth,
+ * pier head, the fuel queue and the rock, with 8 ft of water at low tide.
+ * Centred on the line of the pier, so a better spot may exist to either side.
+ */
+export function turningRoom(L) {
+  const boxes = [
+    ...L.berths.map((b) => [b.x - b.length / 2, b.x + b.length / 2, b.z - b.width / 2, b.z + b.width / 2]),
+    ...L.piers.map((p) => [p.head.x - p.head.length / 2, p.head.x + p.head.length / 2, p.head.z - p.head.width / 2, p.head.z + p.head.width / 2]),
+    [L.fuel.x - L.fuel.width / 2 - L.fuel.queueWidth, L.fuel.x + L.fuel.width / 2, L.fuel.z0, L.fuel.z1],
+  ];
+  const rock = [...L.breakwater.main, ...L.breakwater.spur];
+  return L.piers.map((p) => {
+    let best = { r: 0, z: p.z1 };
+    for (let z = p.z1; z < L.bounds.z1; z += 1) {
+      let r = Infinity;
+      for (const [x0, x1, z0, z1] of boxes) r = Math.min(r, Math.hypot(Math.max(x0 - p.x, 0, p.x - x1), Math.max(z0 - z, 0, z - z1)));
+      for (const q of rock) r = Math.min(r, Math.hypot(q.x - p.x, q.z - z) - L.breakwater.navHalf);
+      if (r > best.r) best = { r, z };
+    }
+    return { pier: p.id, x: p.x, z: best.z, width: 2 * best.r };
+  });
 }
 
 export const LAYOUT = buildLayout();

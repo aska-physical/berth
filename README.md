@@ -37,6 +37,10 @@ npm start        # then open http://localhost:4173
 npm test         # checks the model against the pitch figures
 ```
 
+Neither needs anything installed. The tools that open a browser do
+(`npm run check`, `npm run pictures`, `npm run sync`). Before those, run
+`npm install` and `npx playwright install chromium` once.
+
 Any static host will serve the `site/` folder as it is.
 
 ## The reference design at a glance
@@ -52,7 +56,7 @@ Concept only. No site is fixed yet.
 | Build phases | 3 |
 | Layout | One basin, four piers (A–D), curved breakwater, one marked entrance |
 | Calculator starting point | 8.4% return on build cost, test figures only |
-| First desk estimate of build cost | About $25m to $36m at the low end, US prices, depending on the site. Higher than the $22m test figure |
+| First desk estimate of build cost | About $26m on calm water with a tenant building, to $50m on an open coast, both at the low end. US prices. Higher than the $22m test figure |
 
 The clubhouse, restaurant, shop and office sit in the middle. Fuel and
 pump-out sit at the far end, away from food. Parking sits behind the
@@ -84,7 +88,7 @@ clubhouse, dry stack behind that. A promenade ties the water side together.
 | `docs/investor-pitch.md` | The pitch: problem, pattern, income lines, cost drivers, phases, calculator, honest limits |
 | `docs/research-questions.md` | Open questions: sizer, layout checker, proof ladder, site data, codes and permits |
 | `docs/layout-check.md` | The drawing tested: 19 checks, what holds, what is tight, what should change |
-| `docs/build-cost.md` | First itemised build-cost estimate, on three kinds of site |
+| `docs/build-cost.md` | First itemised build-cost estimate, on four kinds of site |
 | `docs/evidence.md` | Published findings behind the checks and the estimate, with links |
 | `docs/website-brief.md` | Everything the display website should show |
 | `site/` | The website. `site/README.md` explains how it is put together |

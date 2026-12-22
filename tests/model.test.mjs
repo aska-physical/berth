@@ -4,9 +4,11 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BANDS, HEADLINE, PIER_PROGRAMME, PHASES } from '../site/js/model/reference.js';
-import { LAYOUT, buildLayout, bandCounts } from '../site/js/model/layout.js';
+import { LAYOUT, buildLayout, bandCounts, turningRoom } from '../site/js/model/layout.js';
 import { calculate, withLoan, berthYield, sensitivity, filledFor, rentFor } from '../site/js/model/finance.js';
 import { runChecks, gangway, gangwayTideLimit, flexLimit, STATUS } from '../site/js/model/checks.js';
+import { estimate, verdict, phaseOne, RESTAURANT_RENT } from '../site/js/model/sizer.js';
+import { EV } from '../site/js/model/evidence.js';
 import { STATIONS } from '../site/js/model/stations.js';
 import { makeWalk } from '../site/js/model/walk.js';
 import { inPolygon } from '../site/js/model/measure.js';
@@ -76,6 +78,30 @@ test('gangway and flex-finger limits', () => {
   assert.ok(!gangway({ tideRange: 6 }).ok);
   near(gangway({ tideRange: gangwayTideLimit() }).oneIn, 12, 0.01);
   assert.deepEqual([flexLimit(L).width, flexLimit(L).longest], [28, 33]);
+});
+
+test('two boats fit through the entrance and the biggest can turn, at low water', () => {
+  assert.ok(L.breakwater.entrance.width >= 100, `entrance ${L.breakwater.entrance.width}`);
+  for (const t of turningRoom(L)) assert.ok(t.width >= 135, `Pier ${t.pier}: ${t.width}`);
+});
+
+test('the estimate prices what is drawn, and every price has a source or says it has none', () => {
+  const { open, mild, calm, tenant } = verdict().by;
+  assert.ok(open.low.build > mild.low.build && mild.low.build > calm.low.build && calm.low.build > tenant.low.build);
+  const rock = estimate().lines.find((l) => l.id === 'breakwater');
+  assert.ok(rock.low >= 6000 * L.breakwater.length - 1, 'the open coast is priced as rock');
+  assert.equal(tenant.other, 900000 - RESTAURANT_RENT);
+  assert.equal(phaseOne().leanOther, 405000 - RESTAURANT_RENT);
+  for (const o of [{}, { light: true }]) for (const l of estimate(o).lines) {
+    for (const id of l.evidence) assert.ok(EV[id], `${l.id} → ${id}`);
+    assert.ok(l.evidence.length || /allowance/i.test(l.basis), l.id);
+  }
+});
+
+test('Phase 1 is not drawn with anything Phase 2 pays for', () => {
+  const priced = new Set(estimate({ phase: 1 }).lines.map((l) => l.id));
+  assert.ok(!priced.has('yard') && L.land.yard.phase === 2);
+  assert.ok(!priced.has('stack') && L.land.stack.phase === 2);
 });
 
 test('every check is complete and points at a real place', () => {

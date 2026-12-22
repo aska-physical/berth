@@ -1,7 +1,7 @@
 // The investor calculator from docs/investor-pitch.md, exactly as written there,
 // plus the questions that document asks but the simple calculator cannot answer.
 
-import { CALC_DEFAULTS, CALC_RANGES, BANDS, HEADLINE } from './reference.js';
+import { CALC_DEFAULTS, CALC_RANGES, BANDS } from './reference.js';
 
 /** The pitch calculator. Same formulas, same rounding, nothing hidden. */
 export function calculate(input = {}) {
@@ -32,7 +32,8 @@ export function sensitivity(base = {}) {
     const lo = at(k, v[k] * 0.9);
     const hi = at(k, Math.min(v[k] * 1.1, k === 'filled' ? 1 : Infinity));
     const r = CALC_RANGES[k];
-    return { key: k, name: names[k], even: { lo, hi, swing: Math.abs(hi - lo) }, range: { lo: at(k, r.min), hi: at(k, r.max), swing: Math.abs(at(k, r.max) - at(k, r.min)) } };
+    const capped = k === 'filled' && v.filled * 1.1 > 1; // a marina cannot be more than full
+    return { key: k, name: names[k], capped, even: { lo, hi, swing: Math.abs(hi - lo) }, range: { lo: at(k, r.min), hi: at(k, r.max), swing: Math.abs(at(k, r.max) - at(k, r.min)) } };
   });
   return { mid, rows };
 }
@@ -113,4 +114,3 @@ export const moneyShort = (n) => {
   return s + Math.round(a);
 };
 export const pct = (n, d = 1) => (n * 100).toFixed(d) + '%';
-export const PIER_BOATS = HEADLINE.inWater;

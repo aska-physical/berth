@@ -19,7 +19,7 @@ const docs = [
 ];
 const made = [];
 for (const [id, title] of docs) {
-  const body = await readFile(at(`docs/${id}.md`), 'utf8');
+  const body = (await readFile(at(`docs/${id}.md`), 'utf8')).replace(/^<!--[\s\S]*?-->\n/, ''); // the build note is for us
   const text = `> **${LABEL}**\n> Berth, the efficient marina. ${title}. ${date}.\n\n${body}`;
   await writeFile(at(`site/downloads/berth-${id}.md`), text);
   made.push({ file: `berth-${id}.md`, title, kind: 'Markdown', bytes: Buffer.byteLength(text) });

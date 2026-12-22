@@ -12,7 +12,7 @@ export const DOWNLOADS = [
     "file": "berth-investor-pitch.md",
     "title": "Proposal",
     "kind": "Markdown",
-    "bytes": 6966
+    "bytes": 7155
   },
   {
     "file": "berth-operations.md",
@@ -24,19 +24,19 @@ export const DOWNLOADS = [
     "file": "berth-layout-check.md",
     "title": "Layout check",
     "kind": "Markdown",
-    "bytes": 15003
+    "bytes": 15353
   },
   {
     "file": "berth-build-cost.md",
     "title": "Build-cost estimate",
     "kind": "Markdown",
-    "bytes": 7134
+    "bytes": 8040
   },
   {
     "file": "berth-evidence.md",
     "title": "Evidence and sources",
     "kind": "Markdown",
-    "bytes": 52840
+    "bytes": 55499
   },
   {
     "file": "berth-research-questions.md",
@@ -54,12 +54,12 @@ export const DOWNLOADS = [
     "file": "berth-cost-lines.csv",
     "title": "Build-cost lines",
     "kind": "Spreadsheet (CSV)",
-    "bytes": 3014
+    "bytes": 3212
   },
   {
     "file": "berth-layout-checks.csv",
     "title": "Layout checks",
     "kind": "Spreadsheet (CSV)",
-    "bytes": 2821
+    "bytes": 2846
   }
 ];

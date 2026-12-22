@@ -1,5 +1,6 @@
-// Published evidence, gathered and checked in December 2026. Each source was opened by
-// one researcher and re-opened by a second, who tried to prove the claim wrong.
+// Published evidence, gathered in December 2026 by two AI research passes. The first
+// opened each source. The second opened it again and tried to prove the claim wrong.
+// `checked`: confirmed, corrected on the second pass, or single (opened once).
 // `says` is what the source supports. `means` is our reading of it for Berth.
 // stance: holds (backs the concept), tight (only just, or partly), against
 // (the concept should change), adds (fills a gap the concept left open).
@@ -26,7 +27,7 @@ export const EVIDENCE = [
     "id": "fairway-california-1-75",
     "topic": "Layout",
     "says": "California's current state marina guidelines (2026) set the minimum fairway at 1.75 times the longest berth, or 1.50 times the longest side-tied boat where boats tie up along the fairway.",
-    "means": "Our lanes would not meet this one. 1.75 × costs about 2% more breakwater.",
+    "means": "Our lanes would not meet this one. 1.75 × costs about 2.5% more breakwater.",
     "stance": "against",
     "figure": "1.75 Lb without side-ties; 1.50 Lbb with side-ties",
     "quote": "Minimum Width 1.75 Lb 1.50 Lbb ... Lb = length of longest berth perpendicular to the fairway.",
@@ -730,7 +731,7 @@ export const EVIDENCE = [
     "id": "breakwater-unit-rates-michigan-2023",
     "topic": "Build cost",
     "says": "The Elmwood review put replacement of an offshore rock breakwater at roughly US$6,000 per linear foot and a single-wall steel sheet-pile breakwater at roughly US$1,700 per linear foot in 2023 dollars, before design, permits, demolition and contingency.",
-    "means": "At the rock rate our breakwater alone is about $14m, most of the $22m.",
+    "means": "At the rock rate our breakwater alone is about $14m, most of the $22m. The rate is for rock 15 ft high, and ours would stand about 22 ft.",
     "stance": "against",
     "figure": "Rock: $5,000/LF (2019), roughly $6,000/LF (2023). Steel pile: $1,400/LF (2019), roughly $1,700/LF (2023). The appendix rate table (2019) lists $1,600/LF for a single and $5,000/LF for a double sheet-pile breakwater",
     "quote": "In 2023 dollars, this is roughly $6,000 per linear foot, before design, permitting, demolition and construction contingency cost.",
@@ -773,6 +774,22 @@ export const EVIDENCE = [
     "kind": "Government",
     "region": "Michigan, USA (sheltered bay off Lake Michigan)",
     "checked": "corrected"
+  },
+  {
+    "id": "light-breakwater-michigan-rates",
+    "topic": "Build cost",
+    "says": "A Michigan state harbour cost list prices a floating wave attenuator 10 ft wide at US$1,500 per linear foot, a single steel sheet-pile wall at US$1,600 and a double one at US$5,000, in 2019 dollars.",
+    "means": "A light wall costs less than a third of rock. It only works where the sea is already mild.",
+    "stance": "adds",
+    "figure": "Floating wave attenuator $1,500 per LF (10 ft wide); steel sheet pile single $1,600 per LF, double $5,000 per LF; caisson $4,000 per LF; offshore rock revetment $5,000 per LF",
+    "quote": "Floating Wave Attenuator $ 1,500 LF Assumes 10' width. Municipal recent pricing.",
+    "source": "Elmwood Marina Financial Review, February 2023, Table 33 (Michigan State Waterways Program unit rates, updated 24 October 2019)",
+    "publisher": "Elmwood Charter Township, Leelanau County, Michigan (prepared by Pangea Advisors LLC)",
+    "year": "2023 (2019 rates)",
+    "url": "https://cms3.revize.com/revize/leelanaucounty/Documents/Townships/Elmwood/Services/Ordinances%20And%20Plans/financial_report.pdf",
+    "kind": "Government",
+    "region": "Michigan, USA (Great Lakes)",
+    "checked": "single"
   },
   {
     "id": "usace-great-lakes-dredging-7-70",
@@ -823,6 +840,22 @@ export const EVIDENCE = [
     "checked": "corrected"
   },
   {
+    "id": "dry-stack-des-moines-2025",
+    "topic": "Build cost",
+    "says": "The harbourmaster in Des Moines, Washington told the city council in February 2025 that a building 35 ft tall, holding 170 to 200 boats of 30 ft and under, would cost US$3.3 million. That is US$16,500 to US$19,400 a boat (our arithmetic).",
+    "means": "Our low case for dry stack. It is an early figure given to a council, not a bid.",
+    "stance": "holds",
+    "figure": "$3.3 million; 170 to 200 boats; 30 ft and smaller; up to 35 ft tall",
+    "quote": "This building would cost $3.3 million to build.",
+    "source": "Des Moines City Council discusses transit cuts, marina upgrades, environmental projects & more at Thursday’s meeting",
+    "publisher": "The Waterland Blog",
+    "year": "2025",
+    "url": "https://waterlandblog.com/?p=176499",
+    "kind": "Press",
+    "region": "Puget Sound, Washington, USA",
+    "checked": "confirmed"
+  },
+  {
     "id": "ucf-surface-parking-18947",
     "topic": "Build cost",
     "says": "The University of Central Florida reports that a 59-space surface car park finished in January 2026 cost US$18,947 per space, including design, earthworks, lighting and landscaping.",
@@ -837,6 +870,22 @@ export const EVIDENCE = [
     "kind": "Government",
     "region": "Florida, USA",
     "checked": "corrected"
+  },
+  {
+    "id": "parking-asphalt-michigan-2023",
+    "topic": "Build cost",
+    "says": "The Elmwood review priced replacing an asphalt marina car park at US$12 per sq ft in 2023 dollars, plus 25% for engineering, permits, setting up and contingency.",
+    "means": "Our low case for parking. At 330 sq ft a space, which is our own figure, it comes to about $5,000 each.",
+    "stance": "adds",
+    "figure": "$10 per SF (2019), $12 per SF (2023), plus 25%; about 205,000 SF, $3.1 million",
+    "quote": "Using the MSWP replacement cost for an asphalt parking lot of $10/SF (2023: $12/SF), plus engineering service, permitting, mobilization and contingency estimates at 25%, the estimated replacement cost of this parking area is $3.1 million.",
+    "source": "Elmwood Marina Financial Review, February 2023, Marina Area Parking",
+    "publisher": "Elmwood Charter Township, Leelanau County, Michigan (prepared by Pangea Advisors LLC)",
+    "year": "2023",
+    "url": "https://cms3.revize.com/revize/leelanaucounty/Documents/Townships/Elmwood/Services/Ordinances%20And%20Plans/financial_report.pdf",
+    "kind": "Government",
+    "region": "Michigan, USA (Grand Traverse Bay)",
+    "checked": "confirmed"
   },
   {
     "id": "everett-restaurant-buildings-15m",
@@ -981,6 +1030,22 @@ export const EVIDENCE = [
     "kind": "Government",
     "region": "Puget Sound, Washington, USA",
     "checked": "corrected"
+  },
+  {
+    "id": "lift-well-michigan-rates",
+    "topic": "Build cost",
+    "says": "A Michigan state harbour cost list puts a boat-lift well on piles, with its travel lift, at US$500,000, and a collection system for hull wash water at US$100,000, in 2019 dollars. The list marks the wash-water price as for reference only.",
+    "means": "The two parts of the service yard nobody can leave out. Our low case starts from them.",
+    "stance": "adds",
+    "figure": "Lift well $500,000 each, pile supported, travel lift included (estimate); hull wash-down collection system $100,000 each (for reference only)",
+    "quote": "Lift Well $ 500,000 EA Assumes pile supported and includes travel lift. Estimate.",
+    "source": "Elmwood Marina Financial Review, February 2023, Table 33 (Michigan State Waterways Program unit rates, updated 24 October 2019)",
+    "publisher": "Elmwood Charter Township, Leelanau County, Michigan (prepared by Pangea Advisors LLC)",
+    "year": "2023 (2019 rates)",
+    "url": "https://cms3.revize.com/revize/leelanaucounty/Documents/Townships/Elmwood/Services/Ordinances%20And%20Plans/financial_report.pdf",
+    "kind": "Government",
+    "region": "Michigan, USA (Great Lakes)",
+    "checked": "confirmed"
   },
   {
     "id": "small-fuel-dock-parts-michigan",

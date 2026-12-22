@@ -11,5 +11,8 @@
     "check": "node tools/check-site.mjs",
     "pictures": "node tools/render-pictures.mjs",
     "sync": "node tools/sync-text.mjs --write"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
   }
 }

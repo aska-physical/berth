@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { LAYOUT, buildLayout } from '../site/js/model/layout.js';
 import { BANDS, PIER_PROGRAMME, ASSUMED } from '../site/js/model/reference.js';
 import { runChecks, tally, STATUS } from '../site/js/model/checks.js';
-import { estimate, verdict, phaseOne, COMPARABLES, COST_NOTE } from '../site/js/model/sizer.js';
+import { estimate, verdict, phaseOne, COMPARABLES, COST_NOTE, RESTAURANT_RENT } from '../site/js/model/sizer.js';
 import { calculate, sensitivity, withLoan, berthYield, money, pct } from '../site/js/model/finance.js';
 import { EVIDENCE, EV } from '../site/js/model/evidence.js';
 
@@ -42,8 +42,12 @@ not adopted as a code. Local code decides on a real site.
 ## What the check caught in our own drawing
 
 The first breakwater curve came within 45 ft of the boat tied at the end of
-Pier A. The largest boat needs ${n0(ASSUMED.turningFactor * ASSUMED.designBoatMax)} ft to turn. It looked fine by eye. The
-curve was moved out, and the breakwater grew by about 150 ft.
+Pier A. The largest boat needs a circle ${n0(ASSUMED.turningFactor * ASSUMED.designBoatMax)} ft wide to turn. It looked fine by
+eye. The curve was moved out, and the breakwater grew by about 150 ft.
+
+A second review found the entrance measured at high water. The rock slopes out
+under water, so at low tide the clear gap was 96 ft, not 108. We pulled the short
+arm back. It is now ${n0(LAYOUT.breakwater.entrance.width)} ft clear with ${ASSUMED.navDepth} ft of water at low tide.
 
 ## Results
 
@@ -75,7 +79,7 @@ first rung of the proof ladder.
 
 - Longest boat ${ASSUMED.designBoatMax} ft. "51 ft and over" has no upper end, and a lane cannot be sized against "and over".
 - Tide range ${ASSUMED.tideRange} ft, quay ${ASSUMED.quayAboveHighWater} ft above high water, ${ASSUMED.gangwayLength} ft gangways.
-- Basin ${ASSUMED.basinDepth} ft deep at low water.
+- Basin ${ASSUMED.basinDepth} ft deep at low water. Lanes for boats are measured where there is ${ASSUMED.navDepth} ft.
 - Breakwater crest ${ASSUMED.breakwaterCrest} ft above high water, ${ASSUMED.breakwaterCrestWidth} ft wide, sides at ${ASSUMED.breakwaterSlope} to 1.
 - Drawn breakwater length ${n0(LAYOUT.breakwater.length)} ft. At 1.75 × fairways it would be ${n0(wide.breakwater.length)} ft.
 `);
@@ -85,26 +89,32 @@ const e = estimate();
 const one = estimate({ phase: 1 });
 const v = verdict();
 const p1 = phaseOne();
-const [open, calm, lean] = v.cases;
+const { open, mild, calm, tenant: lean } = v.by;
 await out('build-cost.md', `${NOTE}# Build cost — a first desk estimate
 
 Plain words first. The pitch uses a test build cost of $22,000,000. Nobody had
 itemised it. We took quantities off the measured drawing and priced them with
 published rates. **At US prices, $22m does not build this marina on an open
-coast.** It comes close on water that is already calm, if a tenant or partner
-pays for the buildings. Choosing the site is the design decision that matters
-most.
+coast.** The nearest it gets is ${m1(lean.low.build)}, on water that is already calm, if a
+tenant or partner pays for the buildings. Choosing the site is the design
+decision that matters most.
 
 Concept only. No site is fixed. This is a desk estimate to find out which costs
 matter. It is not a quote. ${COST_NOTE} Prices in other countries can be very
 different, so redo this with local rates before relying on any of it.
 
-## Three kinds of site
+## Four kinds of site
 
 ${table(['Site', 'Low', 'Middle', 'Return at low', 'Return at middle', 'Rent needed for 8.4%, low'], v.cases.map((c) => [`${c.name}. ${c.note}`, m1(c.low.build), m1(c.mid.build), pct(c.low.returnOnBuild), pct(c.mid.returnOnBuild), `${money(c.low.rentNeeded)} a month`]), ['', 'r', 'r', 'r', 'r', 'r'])}
 
 Returns use the pitch calculator with only the build cost changed, before loan
 and tax. The test case is $22.0m and 8.4% at $850 a month.
+
+The drawing shows rock, so the open coast is priced with rock, low end included.
+A light steel or floating breakwater costs far less but only suits mild water, so
+it is a case of its own. Where a tenant pays for the buildings, other income
+drops by one restaurant lease, ${money(RESTAURANT_RENT)} a year. A tenant who has paid for the
+building will not also pay full rent on it.
 
 ## The lines
 
@@ -118,7 +128,8 @@ Per berth: ${money(e.perBerth.low)} low, ${money(e.perBerth.mid)} middle.
 Phase 1 is the weakest moment. It pays for the whole breakwater with ${p1.spaces} of the
 smaller boats and no dry stack. Rent averages ${money(p1.rent)} a month if priced by
 length at the same rate per foot. Other income is about ${money(p1.other)}, using what
-one US port earns from fuel, guests, parking and a restaurant lease.
+one US port earns from fuel, guests, parking and a restaurant lease. Where the
+tenant builds, the lease comes out and ${money(p1.leanOther)} is left.
 
 ${table(['Phase 1 site', 'Low', 'Middle', 'Return at low', 'Return at middle'], [['Open coast', m1(one.total.low), m1(one.total.mid), pct(p1.low.returnOnBuild), pct(p1.mid.returnOnBuild)], ['Sheltered, tenant builds', m1(p1.leanLow.build), m1(p1.leanMid.build), pct(p1.leanLow.returnOnBuild), pct(p1.leanMid.returnOnBuild)]], ['', 'r', 'r', 'r', 'r'])}
 
@@ -133,10 +144,11 @@ The test figure works out at $91,667 a berth.
 
 ## What would bring it down
 
-1. **Find calm water.** No breakwater and no dredging takes about ${m1(open.mid.build - calm.mid.build)} off the middle case.
-2. **Let someone else build the buildings.** A tenant or partner takes about ${m1(calm.mid.build - lean.mid.build)} more off.
-3. **Draw a tighter breakwater.** The curve wraps about twice the water the berths need.
-4. **Repeat one dock module,** and get real quotes for it. Docks and piles are the next largest line.
+1. **Find calm water.** No breakwater and no dredging takes about ${m1(open.low.build - calm.low.build)} off the low case and ${m1(open.mid.build - calm.mid.build)} off the middle.
+2. **Let someone else build the buildings.** A tenant or partner takes about ${m1(calm.low.build - lean.low.build)} to ${m1(calm.mid.build - lean.mid.build)} more off, and the restaurant rent goes with it.
+3. **Accept a light breakwater, if the sea allows.** On a mild coast it takes about ${m1(open.low.build - mild.low.build)} off.
+4. **Draw a tighter breakwater.** The curve wraps about twice the water the berths need.
+5. **Repeat one dock module,** and get real quotes for it. Docks and piles are the largest line after the breakwater.
 
 ## Still missing
 
@@ -154,9 +166,10 @@ const STANCE = { holds: 'Backs the concept', tight: 'Only just, or partly', agai
 const topics = [...new Set(EVIDENCE.map((q) => q.topic))];
 await out('evidence.md', `${NOTE}# Evidence — what published sources say
 
-Plain words first. ${EVIDENCE.length} published findings, set against the concept. Each source was
-opened by one researcher and re-opened by a second, who tried to prove the claim
-wrong. ${EVIDENCE.filter((q) => q.checked === 'corrected').length} were corrected on the way. ${EVIDENCE.some((q) => q.checked === 'single') ? `${EVIDENCE.filter((q) => q.checked === 'single').length} late additions have been opened once and are marked.` : ''}
+Plain words first. ${EVIDENCE.length} published findings, set against the concept. An AI
+research pass opened each source and wrote down what it says. A second AI pass
+opened it again and tried to prove the claim wrong. ${EVIDENCE.filter((q) => q.checked === 'corrected').length} were corrected on the way.
+${((n) => (n ? `${n === 1 ? 'One late addition has' : `${n} late additions have`} been opened once and ${n === 1 ? 'is' : 'are'} marked. ` : ''))(EVIDENCE.filter((q) => q.checked === 'single').length)}Open a source yourself before you rely on it.
 
 Most sources are from the United States, with a few from the UK, Australia,
 France and India. No country is fixed for Berth, so treat them as yardsticks,

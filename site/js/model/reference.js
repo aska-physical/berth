@@ -55,6 +55,7 @@ export const ASSUMED = {
   quayAboveHighWater: 4,
   tideRange: 4,
   basinDepth: 10, // below low water
+  navDepth: 8, // water a deep-keeled boat needs, checked at low water
   breakwaterCrest: 8, // above high water
   breakwaterCrestWidth: 14,
   breakwaterSlope: 1.5, // run per rise
@@ -95,7 +96,7 @@ export const PHASES = [
     berths: 100,
     dryStack: 80,
     cars: 75,
-    adds: ['Piers C and D', 'Dry stack for 80', '75 more car spaces', 'Service bays', 'Events lawn'],
+    adds: ['Piers C and D', 'Dry stack for 80', '75 more car spaces', 'Service yard, boat lift and repair bays', 'Events lawn'],
     line: 'Bolts on to Phase 1 without rebuilding it.',
   },
   {
@@ -107,13 +108,6 @@ export const PHASES = [
     adds: ['12 cabins or rooms', 'A bigger terrace', 'Boat club and training', 'More electric car and boat charging'],
     line: 'Outside the headline counts and outside the calculator.',
   },
-];
-
-export const TEAM = [
-  { role: 'Manager', count: '1', jobs: 'Money, tenants, safety, permits, investor reporting' },
-  { role: 'Office and bookings', count: '1', jobs: 'Berth bookings, payments, guest boats, owner questions' },
-  { role: 'Maintenance', count: '2', jobs: 'Docks, utilities, grounds, small repairs, meter reading' },
-  { role: 'Seasonal dock hands', count: '4–6', jobs: 'Busy-season berthing help, fuel, pump-out, cleaning, events' },
 ];
 
 // The proof ladder, docs/research-questions.md

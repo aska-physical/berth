@@ -4,8 +4,7 @@
 // no country is fixed, so no code is adopted.
 
 import { BANDS, BAND, DOCK, ASSUMED, HEADLINE } from './reference.js';
-import { LAYOUT, buildLayout } from './layout.js';
-import { sampleDistance } from './measure.js';
+import { LAYOUT, buildLayout, turningRoom } from './layout.js';
 
 export const STATUS = {
   pass: { label: 'Holds', icon: '✓', note: 'Meets the rule and published guidance' },
@@ -66,29 +65,28 @@ export function runChecks({ layout = LAYOUT, tideRange = ASSUMED.tideRange } = {
     eng: L.fairways.map((f) => `${f.id}: ${r1(f.width)} ft for a ${f.longest} ft boat`).join('; ') + `. At 1.75 × the widest fairway goes from ${r1(big.width)} to ${r1(big.longest * 1.75)} ft.`,
     evidence: ['fairway-ufc-power-sail', 'fairway-california-1-75'],
   });
-  const head = Math.min(...L.piers.map((p) => sampleDistance({ x: p.x, z: p.z1 + DOCK.tHead + BAND.s60.width }, L.breakwater, L.breakwater.half)));
+  const turn = turningRoom(L).reduce((a, b) => (b.width < a.width ? b : a));
+  const turnNeed = ASSUMED.turningFactor * ASSUMED.designBoatMax;
   add({
     id: 'turning', where: 'entrance', group: 'Moving boats', name: 'Turning room past the pier ends',
-    status: head >= 2.25 * ASSUMED.designBoatMax ? 'pass' : 'tight',
-    value: `${r0(head)} ft at the tightest point`, need: `${r0(2.25 * ASSUMED.designBoatMax)} ft (2.25 × a 60 ft boat)`,
-    plain: 'The biggest boat can turn right round between the pier ends and the breakwater, even with a boat tied on the end.',
-    eng: 'Measured from the outer side of an end-tied boat to the breakwater at high water. The breakwater slopes out under water, so check the same distance at low water once a depth survey exists.',
+    status: turn.width >= turnNeed ? 'pass' : 'tight',
+    value: `${r0(turn.width)} ft circle off Pier ${turn.pier}, the smallest`, need: `${r0(turnNeed)} ft (2.25 × a 60 ft boat)`,
+    plain: 'The biggest boat can turn right round off the end of every pier, even with a boat tied there, and at low water.',
+    eng: `Widest clear circle on the line of each pier, with ${ASSUMED.navDepth} ft of water at low tide: ${turningRoom(L).map((t) => `${t.pier} ${r0(t.width)} ft`).join(', ')}. Where onshore winds or single-screw boats are common the same source asks for 150 to 165 ft, so Pier D would then be short.`,
     evidence: ['turning-room-corps'],
   });
   const E = L.breakwater.entrance;
   add({
     id: 'entrance', where: 'entrance', group: 'Moving boats', name: 'Entrance width',
     status: E.width >= 100 ? 'pass' : 'tight',
-    value: `${r0(E.width)} ft clear at 8 ft depth`, need: '100 ft for two-way traffic, 75 ft one-way',
-    plain: 'Two boats can pass in the entrance. It opens along the shore, not straight out to sea, so waves do not run directly in.',
-    eng: `Gap between breakwater crests ${r0(E.gap)} ft. A 75 ft gap would keep the basin calmer but make the only way in and out one-way.`,
+    value: `${r0(E.width)} ft clear, ${ASSUMED.navDepth} ft deep at low water`, need: '100 ft for two-way traffic, 75 ft one-way',
+    plain: 'Two boats can pass in the entrance, even at low water. It opens along the shore, not straight out to sea, so waves do not run directly in.',
+    eng: `The tops of the two breakwaters stand ${r0(E.gap)} ft apart, but the rock slopes out under water. A 75 ft gap would keep the basin calmer but make the only way in and out one-way.`,
     evidence: ['entrance-channel-ufc'],
   });
-  const fuelToFood = Math.hypot(L.fuel.x - L.land.terrace.x1, L.fuel.z0 - L.land.terrace.z1);
-  const fuelToGate = Math.hypot(L.fuel.x - E.mid.x, L.fuel.z1 - E.mid.z);
   add({
     id: 'fuel', where: 'fuel', group: 'Moving boats', name: 'Fuel away from food, near the way in',
-    status: 'pass', value: `${r0(fuelToFood)} ft from the terrace, ${r0(fuelToGate)} ft from the entrance`, need: 'Near the entrance, clear of berths',
+    status: 'pass', value: `${r0(L.fuel.toTerrace)} ft from the terrace, ${r0(L.fuel.toEntrance)} ft from the entrance`, need: 'Near the entrance, clear of berths',
     plain: 'Fuel is at the far end from the restaurant and on the entrance side, so visiting boats can fill up without passing the piers.',
     eng: `Queue strip ${L.fuel.queueWidth} ft wide sits outside Pier D’s fairway by ${r0(L.fuel.x - L.fuel.width / 2 - L.fuel.queueWidth - L.fairways.at(-1).x1)} ft, so it uses none of it but has no margin either.`,
     evidence: ['fuel-near-entrance', 'pumpout-300-600'],
@@ -111,7 +109,7 @@ export function runChecks({ layout = LAYOUT, tideRange = ASSUMED.tideRange } = {
     id: 'flex', where: 'pierA', group: 'Berths and docks', name: 'Flex fingers',
     status: 'tight', value: `${fx.width} ft wide, boats to about ${r0(fx.longest)} ft`, need: 'No more than 3 ft past the finger end',
     plain: 'Take a flex finger out and two small berths become one wide one. Wide, not long: it suits a catamaran, not a bigger yacht.',
-    fix: 'Say so in the concept. If longer berths are wanted later, put flex fingers on Pier B, where the fingers are longer.',
+    fix: 'If longer berths are wanted later, put flex fingers on Pier B, where the fingers are longer.',
     eng: `Fairway rule alone allows ${r0(fx.byFairway)} ft; a 3 ft overhang limit allows ${fx.byOverhang} ft. One wide boat replaces two rents, so it has to pay for both.`,
     evidence: ['overhang-newport-beach'],
   });
@@ -146,7 +144,7 @@ export function runChecks({ layout = LAYOUT, tideRange = ASSUMED.tideRange } = {
   add({
     id: 'fire', where: 'dock', group: 'Safety and access', name: 'Fire points along the piers',
     status: 'change', value: 'Fire points at pier gates only', need: 'Every 75 ft, hose connection every 150 ft',
-    plain: `A fire point at the gate is no use if you are ${r0(pierLen(longestPier))} ft down the pier. Put them all the way along.`,
+    plain: `A fire point at the gate is no use if you are ${r0(pierLen(longestPier))} ft down the pier. Put them all the way along. The 3D marina shows them that way.`,
     fix: `About ${ext} extinguisher points and ${hose} hose connections across the four piers.`,
     eng: 'Extinguisher spacing from US military criteria for recreational marinas; hose-connection distance from the International Fire Code. Local code decides.',
     evidence: ['extinguisher-75-ft', 'standpipe-150-ft'],
@@ -155,7 +153,7 @@ export function runChecks({ layout = LAYOUT, tideRange = ASSUMED.tideRange } = {
     id: 'escape', where: 'dock', group: 'Safety and access', name: 'A second way off each pier',
     status: 'change', value: 'One way off, at the gate', need: 'A way out that a fire near the gate cannot block',
     plain: 'If a boat near the gate burns, people further out are cut off. A 2020 dock fire killed eight people that way.',
-    fix: 'Boarding ladders and life rings along every pier, and a rescue-boat plan. Price a link between pier ends as an option.',
+    fix: 'Boarding ladders and life rings along every pier, as the 3D marina shows, and a rescue-boat plan. Price a link between pier ends as an option.',
     eng: 'Ladders also shorten time in the water for anyone who falls in, where shore-power leakage is an added risk.',
     evidence: ['ntsb-dock-fire-trapped', 'gfpe-30-100-ma'],
   });

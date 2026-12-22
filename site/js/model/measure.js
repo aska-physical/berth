@@ -1,11 +1,4 @@
-// Small geometry helpers shared by the checker and the helm view.
-
-/** Shortest distance from a point to the water-side edge of either breakwater arm. */
-export function sampleDistance(p, breakwater, half) {
-  let d = Infinity;
-  for (const arm of [breakwater.main, breakwater.spur]) for (const q of arm) d = Math.min(d, Math.hypot(p.x - q.x, p.z - q.z) - half);
-  return d;
-}
+// A small geometry helper shared by the tests and the helm view.
 
 /** Is (x, z) inside the polygon? */
 export function inPolygon(poly, x, z) {

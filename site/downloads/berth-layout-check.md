@@ -1,7 +1,6 @@
 > **Concept only. No site is fixed. Figures are test figures, not a quote, a site design or an investment promise. Not approved for construction.**
 > Berth, the efficient marina. Layout check. 2026-12-22.
 
-<!-- Written by tools/build-docs.mjs from site/js/model/. Edit the model, then run npm run docs. -->
 # Layout check — the drawing, tested
 
 Plain words first. We turned the concept into a measured drawing, with every
@@ -14,17 +13,21 @@ not adopted as a code. Local code decides on a real site.
 ## What the check caught in our own drawing
 
 The first breakwater curve came within 45 ft of the boat tied at the end of
-Pier A. The largest boat needs 135 ft to turn. It looked fine by eye. The
-curve was moved out, and the breakwater grew by about 150 ft.
+Pier A. The largest boat needs a circle 135 ft wide to turn. It looked fine by
+eye. The curve was moved out, and the breakwater grew by about 150 ft.
+
+A second review found the entrance measured at high water. The rock slopes out
+under water, so at low tide the clear gap was 96 ft, not 108. We pulled the short
+arm back. It is now 106 ft clear with 8 ft of water at low tide.
 
 ## Results
 
 | Check | Result | Measured | Guidance |
 |---|---|---|---|
 | Fairway width | Tight | 1.5 × longest boat | 1.5 × for power, 1.75 × for sail |
-| Turning room past the pier ends | Holds | 136 ft at the tightest point | 135 ft (2.25 × a 60 ft boat) |
-| Entrance width | Holds | 108 ft clear at 8 ft depth | 100 ft for two-way traffic, 75 ft one-way |
-| Fuel away from food, near the way in | Holds | 428 ft from the terrace, 431 ft from the entrance | Near the entrance, clear of berths |
+| Turning room past the pier ends | Holds | 148 ft circle off Pier D, the smallest | 135 ft (2.25 × a 60 ft boat) |
+| Entrance width | Holds | 106 ft clear, 8 ft deep at low water | 100 ft for two-way traffic, 75 ft one-way |
+| Fuel away from food, near the way in | Holds | 428 ft from the terrace, 426 ft from the entrance | Near the entrance, clear of berths |
 | Berth widths | Tight | 12 ft for boats to 30 ft, 14 ft for boats 31–35 ft | 14 ft and 15 ft for motor boats |
 | Flex fingers | Tight | 28 ft wide, boats to about 33 ft | No more than 3 ft past the finger end |
 | Walk and finger widths | Holds | 8 ft walks, 4–5 ft fingers, longest pier 584 ft | 8 ft walk from 300 to 700 ft long |
@@ -70,13 +73,13 @@ Sources: [California Department of Parks and Recreation, Division of Boating and
 
 Take a flex finger out and two small berths become one wide one. Wide, not long: it suits a catamaran, not a bigger yacht.
 
-**Proposed:** Say so in the concept. If longer berths are wanted later, put flex fingers on Pier B, where the fingers are longer.
+**Proposed:** If longer berths are wanted later, put flex fingers on Pier B, where the fingers are longer.
 
 Sources: [City of Newport Beach, 2022](https://newportbeachca.gov/home/showpublisheddocument?id=54508).
 
 ### Fire points along the piers
 
-A fire point at the gate is no use if you are 584 ft down the pier. Put them all the way along.
+A fire point at the gate is no use if you are 584 ft down the pier. Put them all the way along. The 3D marina shows them that way.
 
 **Proposed:** About 30 extinguisher points and 15 hose connections across the four piers.
 
@@ -86,7 +89,7 @@ Sources: [US Department of Defense, 2009](https://www.wbdg.org/FFC/DOD/UFC/ufc_4
 
 If a boat near the gate burns, people further out are cut off. A 2020 dock fire killed eight people that way.
 
-**Proposed:** Boarding ladders and life rings along every pier, and a rescue-boat plan. Price a link between pier ends as an option.
+**Proposed:** Boarding ladders and life rings along every pier, as the 3D marina shows, and a rescue-boat plan. Price a link between pier ends as an option.
 
 Sources: [US National Transportation Safety Board, 2020](https://www.ntsb.gov/investigations/pages/dca20fm013.aspx); [Mike Holt Enterprises, 2023](https://www.mikeholt.com/files/PDF/23_UNEC2_555.35.pdf).
 
@@ -107,8 +110,8 @@ Dry stack sits behind the parking, but its boats still have to reach the water. 
 ## What each check rests on
 
 - **Fairway width.** West of A: 52.5 ft for a 35 ft boat; A–B: 60 ft for a 40 ft boat; B–C: 60 ft for a 40 ft boat; C–D: 90 ft for a 60 ft boat; East of D: 90 ft for a 60 ft boat. At 1.75 × the widest fairway goes from 90 to 105 ft. Sources: [US Department of Defense, 2009](https://www.wbdg.org/FFC/DOD/UFC/ufc_4_152_07_2009_c1.pdf); [California Department of Parks and Recreation, Division of Boating and Waterways, 2026](https://dbw.parks.ca.gov/pages/28702/files/20261013_marina_guide_2026.pdf).
-- **Turning room past the pier ends.** Measured from the outer side of an end-tied boat to the breakwater at high water. The breakwater slopes out under water, so check the same distance at low water once a depth survey exists. Sources: [US Army Corps of Engineers, 1993](https://www.americanpoleandtimber.com/wp-content/uploads/Engineering_Small_Boat_Basins.pdf).
-- **Entrance width.** Gap between breakwater crests 170 ft. A 75 ft gap would keep the basin calmer but make the only way in and out one-way. Sources: [US Department of Defense, 2009](https://www.wbdg.org/FFC/DOD/UFC/ufc_4_152_07_2009_c1.pdf).
+- **Turning room past the pier ends.** Widest clear circle on the line of each pier, with 8 ft of water at low tide: A 180 ft, B 156 ft, C 245 ft, D 148 ft. Where onshore winds or single-screw boats are common the same source asks for 150 to 165 ft, so Pier D would then be short. Sources: [US Army Corps of Engineers, 1993](https://www.americanpoleandtimber.com/wp-content/uploads/Engineering_Small_Boat_Basins.pdf).
+- **Entrance width.** The tops of the two breakwaters stand 180 ft apart, but the rock slopes out under water. A 75 ft gap would keep the basin calmer but make the only way in and out one-way. Sources: [US Department of Defense, 2009](https://www.wbdg.org/FFC/DOD/UFC/ufc_4_152_07_2009_c1.pdf).
 - **Fuel away from food, near the way in.** Queue strip 40 ft wide sits outside Pier D’s fairway by 0 ft, so it uses none of it but has no margin either. Sources: [US Department of Defense, 2009](https://www.wbdg.org/FFC/DOD/UFC/ufc_4_152_07_2009_c1.pdf); [US Fish and Wildlife Service, Federal Register, 1994](https://www.govinfo.gov/content/pkg/FR-1994-03-10/html/94-5530.htm).
 - **Berth widths.** ≤30 ft: 12 drawn, 14 power, 12 sail; 31–35 ft: 14 drawn, 15 power, 14 sail; 36–40 ft: 16 drawn, 16 power, 15 sail; 41–50 ft: 18 drawn, 18 power, 18 sail; 51+ ft: 22 drawn, 20 power, 20 sail. Compared with California’s 2026 minimum widths at each band’s top length. Sources: [California Department of Parks and Recreation, Division of Boating and Waterways, 2026](https://dbw.parks.ca.gov/pages/28702/files/20261013_marina_guide_2026.pdf); [Ministry of Ports, Shipping and Waterways, Government of India, 2021](https://shipmin.gov.in/sites/default/files/finalversinGuidelines.pdf); [US Army Corps of Engineers, 1993](https://www.americanpoleandtimber.com/wp-content/uploads/Engineering_Small_Boat_Basins.pdf).
 - **Flex fingers.** Fairway rule alone allows 35 ft; a 3 ft overhang limit allows 33 ft. One wide boat replaces two rents, so it has to pay for both. Sources: [City of Newport Beach, 2022](https://newportbeachca.gov/home/showpublisheddocument?id=54508).
@@ -145,6 +148,6 @@ first rung of the proof ladder.
 
 - Longest boat 60 ft. "51 ft and over" has no upper end, and a lane cannot be sized against "and over".
 - Tide range 4 ft, quay 4 ft above high water, 80 ft gangways.
-- Basin 10 ft deep at low water.
+- Basin 10 ft deep at low water. Lanes for boats are measured where there is 8 ft.
 - Breakwater crest 8 ft above high water, 14 ft wide, sides at 1.5 to 1.
-- Drawn breakwater length 2,385 ft. At 1.75 × fairways it would be 2,444 ft.
+- Drawn breakwater length 2,374 ft. At 1.75 × fairways it would be 2,434 ft.

@@ -2,7 +2,7 @@
 
 Three pages, no build step. Open them through any static server:
 
-    node tools/serve.mjs        # http://localhost:4173
+    npm start        # http://localhost:4173
 
 | Page | What it is |
 |---|---|
@@ -15,6 +15,15 @@ Three pages, no build step. Open them through any static server:
     docs/*.md  →  js/model/reference.js  →  js/model/layout.js  →  3D scene
                                                                →  plan drawing
                                                                →  sizer and layout checker
+
+| Folder | Holds |
+|---|---|
+| `js/model/` | The numbers: layout, checks, sizer, finance, evidence |
+| `js/scene/` | The 3D marina, shared by the simulation and the landing page |
+| `js/sim/` | Ways to move, the panels, the map, sound |
+| `js/landing/` | The flight that follows the scroll |
+| `js/research/` | The plan, the drawings, the calculator, the evidence list |
+| `js/shared/` | Header, tooltips and small helpers |
 
 `js/model/` has no rendering in it and runs in Node, so the numbers are tested
 in `tests/`. If a number changes in `docs/`, change it in `reference.js`, run
@@ -42,6 +51,7 @@ is a module with the same shape:
 | `boats.js` | Every boat, on the water and moving through it |
 | `works.js` | Breakwater, entrance marks, fuel dock, dry stack, forklift, service yard |
 | `shore.js` | Quay, promenade, clubhouse, shop, lawn, parking, cars, trees, people |
+| `lenses.js` | The research overlays: lanes, water rent, services, proof level |
 
 ### Rules every module keeps
 
@@ -64,6 +74,22 @@ is a module with the same shape:
   your own clock.
 - **Lenses.** `ctx.state.lens` turns on a research overlay. See `lens` in each
   module.
+
+## After a change
+
+    npm test                       # model against docs
+    npm run docs                   # rewrite the three docs the model writes
+    npm run downloads              # rebuild the files visitors can download
+    npm run sync                   # put new figures into the plain HTML
+    npm run pictures               # redraw every still, or name the ones you want
+    npm run check                  # open all three pages at four widths
+
+The last three open a browser. Run `npm install` and
+`npx playwright install chromium` once first.
+
+Redraw the pictures whenever the scene, the layout or `js/landing/path.js`
+changes. Visitors without WebGL, or with reduced motion, see those pictures
+instead of the live marina.
 
 Look at your work with `node tools/shot.mjs --help`-style flags, listed at the
 top of that file.

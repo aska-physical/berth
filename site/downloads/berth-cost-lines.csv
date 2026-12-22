@@ -1,19 +1,19 @@
 "Concept only. No site is fixed. Figures are test figures, not a quote, a site design or an investment promise. Not approved for construction. 2026-12-22."
 
 Item,Quantity,Unit,Low US$,Middle US$,High US$,Basis
-Breakwater and entrance,2385,ft,4053858,14307735,23846225,"Low: a light steel wall or floating attenuator in mild water. Middle: rock, 2023 planning rate. High: rock on an exposed site."
-Dredging,81784,cu yd,0,3680279,5724879,"Low: deep enough already. Middle: a California marina estimate, with bringing the equipment in. Both the middle and high assume a 3 ft average cut."
-Quay wall,844,ft,1435183,2532675,5065350,"Low: Michigan steel sheet-pile rates. Middle and high are our allowances for tides, salt water and poor ground. The concept draws a quay but never lists it as a cost."
+Breakwater and entrance,2374,ft,14246676,14246676,23744459,"Low and middle: rock at a 2023 planning rate, for a wall 15 ft high. Ours would stand about 22 ft. High is our allowance for taller rock on an exposed site."
+Dredging,81814,cu yd,0,3681627,5726976,"Low: deep enough already. Middle: a California marina estimate, with bringing the equipment in. Both the middle and high assume a 3 ft average cut."
+Quay wall,844,ft,1435183,2532675,5065350,"Low: Michigan steel sheet-pile rates. Middle and high are our allowances for tides, salt water and poor ground. It was missing from the pitch until the pattern was drawn."
 Floating docks and fingers,45268,sq ft,7469220,9732620,13580400,Low: aluminium frame. Middle: concrete. High: heavy timber floats in Alaska.
-Guide piles,151,piles,2718000,3020000,3775000,"Two US estimates at $18,000 to $20,000. High is our allowance for deep or hard ground."
+Guide piles,151,piles,3020000,3020000,3775000,"Low and middle: one Florida estimate, for steel piles 70 ft long. High is our allowance for deep or hard ground."
 Gangways and gates,5,gangways,500000,650000,1000000,"About $79,000 for an 80 ft aluminium gangway, plus our allowance for the landing and gate."
 "Power, water, lighting, fire, cameras",240,berths,2160000,4320000,8112000,High: Clearwater’s electrical contract. Low and middle are our allowances for private berths.
 Fuel dock and pump-out,1,job,800000,1800000,4000000,Low: a small fuel dock priced part by part. Middle and high are our allowances. A very large one for naval craft too was put at $9.8m.
 "Clubhouse, restaurant and shop",14500,sq ft,4350000,8845000,12470000,"Low: our allowance for a plain single-storey building. Middle: the building contract for a marina building about this size. High: that whole project, close to new restaurants in Everett. No fit-out."
-Parking,225,spaces,1125000,2025000,4275000,"Low: a Michigan harbour review, about $5,000. High: a small Florida car park. Middle is our allowance."
-Dry stack and forklift,80,boats,1680000,3480000,4640000,"Three US projects at $16,500, $39,000 and $53,000 a boat, plus one marine forklift at about $360,000."
-"Service yard, lift and wash pad",1,job,800000,1400000,2600000,"Low: published prices for a lift, its well and a wash-water system. Middle and high are our allowances."
+Parking,225,spaces,1125000,2025000,4275000,"Low: a Michigan harbour review’s price for asphalt, at our own 330 sq ft a space. High: a small Florida car park. Middle is our allowance."
+Dry stack and forklift,80,boats,1680000,3480000,4640000,"Three US projects at $16,500, $39,000 and $53,000 a boat, plus one marine forklift at about $360,000. The two cheaper ones were proposals, not bids."
+"Service yard, lift and wash pad",1,job,800000,1400000,2600000,"Low: $500,000 for a lift and its well, $100,000 for a wash-water system, and $200,000 of our own for paving and drains. Middle and high are our allowances."
 "Roads, services and landscape",1,job,900000,2000000,4000000,"Our allowance. A site without power, water or sewage nearby costs far more."
-"Design, permits and management",1,,3358951,11558662,23272213,Low is our allowance at 12%. High is a Florida engineer’s 25%. Middle leaves out that city’s own 5% fee.
-Contingency,1,,4702532,13870394,34908320,15 to 30%. The same Florida estimate used 20 to 30% by type of work. Early marine estimates move a lot.
-Total,,,36052744,83222365,151269387,"US dollars, mostly 2022–2026 US prices. Older prices are not raised to today’s; a US building index rose about 22% between 2022 and late 2026. Land purchase, loan interest and tax are left out."
+"Design, permits and management",1,,4618329,11546720,23247296,Low is our allowance at 12%. High is a Florida engineer’s 25%. Middle leaves out that city’s own 5% fee.
+Contingency,1,,6465661,13856064,34870945,15 to 30%. The same Florida estimate used 20 to 30% by type of work. Early marine estimates move a lot.
+Total,,,49570069,83136381,151107427,"US dollars, mostly 2022–2026 US prices. Older prices are not raised to today’s; a US building index rose about 22% between 2022 and late 2026. Land purchase, loan interest and tax are left out."
